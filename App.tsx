@@ -811,6 +811,20 @@ const App: React.FC = () => {
 
       const orderDataTyped = dbOrder as any;
 
+      const orderItems = cart.map(item => ({
+        order_id: orderDataTyped.id,
+        product_name: item.name,
+        quantity: item.quantity,
+        price_cents: Math.round(item.price * 100),
+        options: item.options && item.options.length > 0 ? item.options : null
+      }));
+
+      const { error: itemsError } = await supabase
+        .from('order_items')
+        .insert(orderItems);
+
+      if (itemsError) throw itemsError;
+
       // Tenta salvar o cliente silenciosamente (pode falhar por RLS, mas não deve travar o pedido)
       try {
         await supabase.from('customers').upsert({
@@ -836,20 +850,6 @@ const App: React.FC = () => {
         neighborhood: orderData.neighborhood,
         complement: orderData.complement
       });
-
-
-      const orderItems = cart.map(item => ({
-        order_id: orderDataTyped.id,
-        product_name: item.name,
-        quantity: item.quantity,
-        price_cents: Math.round(item.price * 100)
-      }));
-
-      const { error: itemsError } = await supabase
-        .from('order_items')
-        .insert(orderItems);
-
-      if (itemsError) throw itemsError;
 
       // WhatsApp Message Generation
       const storeWhatsApp = "5521972724360";

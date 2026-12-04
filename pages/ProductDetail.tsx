@@ -20,7 +20,8 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ product, onBack, onAddToC
   const [isExpanded, setIsExpanded] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
 
-  const addons = propAddons && propAddons.length > 0 ? propAddons : PRODUCT_ADDONS;
+  const rawAddons = propAddons && propAddons.length > 0 ? propAddons : PRODUCT_ADDONS;
+  const addons = rawAddons.filter((addon: any) => addon.is_active !== false);
 
   const handleShare = async () => {
     const shareData = {
@@ -157,7 +158,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ product, onBack, onAddToC
         </div>
 
         {/* Section: Add-ons */}
-        {product.category === 'Burgers' && isAddonsVisible && (
+        {product.category === 'Burgers' && isAddonsVisible && addons.length > 0 && (
           <section className="mb-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-black text-lg uppercase tracking-tight">Adicionais</h3>

@@ -286,11 +286,25 @@ function App() {
     if (params.get('print') === 'order') {
       const savedData = localStorage.getItem('print_data');
       if (savedData) {
-        setPrintData(JSON.parse(savedData));
-        // Dispara a impressão e fecha a aba logo após (opcional, mas comum em PDVs)
-        setTimeout(() => {
-          window.print();
-        }, 1000);
+        const parsed = JSON.parse(savedData);
+        if (parsed?.id && (!parsed.order_items || parsed.order_items.length === 0)) {
+          supabase
+            .from('order_items')
+            .select('*')
+            .eq('order_id', parsed.id)
+            .then(({ data }) => {
+              setPrintData({ ...parsed, order_items: data || [] });
+              setTimeout(() => {
+                window.print();
+              }, 1000);
+            });
+        } else {
+          setPrintData(parsed);
+          // Dispara a impressão e fecha a aba logo após (opcional, mas comum em PDVs)
+          setTimeout(() => {
+            window.print();
+          }, 1000);
+        }
       }
     }
   }, []);
@@ -363,12 +377,28 @@ const PrintView: React.FC<{ order: any }> = ({ order }) => {
 
       <div style={{ marginBottom: '8px' }}>
         <div className="print-bold" style={{ textTransform: 'uppercase', fontSize: '8pt', marginBottom: '4px' }}>ITENS:</div>
-        {order.order_items?.map((item: any, i: number) => (
-          <div key={i} className="print-row print-bold">
-            <span className="print-col-left">{item.quantity}x {escapeHtml(item.product_name)}</span>
-            <span className="print-col-right">{formatCurrency(item.price_cents * item.quantity)}</span>
-          </div>
-        ))}
+        {order.order_items?.map((item: any, i: number) => {
+          const itemOptions: string[] = Array.isArray(item.options)
+            ? item.options.filter(Boolean)
+            : [];
+          return (
+            <div key={i} style={{ marginBottom: '3px' }}>
+              <div className="print-row print-bold">
+                <span className="print-col-left">{item.quantity}x {escapeHtml(item.product_name)}</span>
+                <span className="print-col-right">{formatCurrency(item.price_cents * item.quantity)}</span>
+              </div>
+              {itemOptions.length > 0 && (
+                <div style={{ paddingLeft: '6px', marginTop: '1px' }}>
+                  {itemOptions.map((opt: string, optIdx: number) => (
+                    <div key={optIdx} style={{ fontSize: '6pt', lineHeight: '1.15', wordWrap: 'break-word' }}>
+                      + {escapeHtml(String(opt))}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       <div className="print-dashed"></div>
@@ -395,8 +425,8 @@ const PrintView: React.FC<{ order: any }> = ({ order }) => {
 
       <div style={{ marginBottom: '8px' }}>
         <div className="print-bold" style={{ fontSize: '9pt' }}>PAGAMENTO:</div>
-        <div>{escapeHtml(order.payment_method.toUpperCase())}</div>
-        <div className="print-bold">STATUS: {escapeHtml(order.payment_status.toUpperCase())}</div>
+        <div>{escapeHtml(order.payment_method?.toUpperCase() || '')}</div>
+        <div className="print-bold">STATUS: {escapeHtml(order.payment_status?.toUpperCase() || 'PENDENTE')}</div>
       </div>
 
       {order.observation && (

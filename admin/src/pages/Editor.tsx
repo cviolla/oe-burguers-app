@@ -401,6 +401,17 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                     }
                 }
             )
+            .on(
+                'postgres_changes',
+                {
+                    event: 'INSERT',
+                    schema: 'public',
+                    table: 'order_items'
+                },
+                () => {
+                    fetchOrders();
+                }
+            )
             .subscribe((status, err) => {
                 console.log('📡 Status da Conexão Realtime:', status);
                 if (err) console.error('❌ Erro na assinatura Realtime:', err);
@@ -692,7 +703,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
     const handlePrintOrder = (order: Order) => {
         // Salva os dados no localStorage para a nova aba ler
         localStorage.setItem('print_data', JSON.stringify(order));
-        
+
         // Abre a nova aba configurada para impressão
         const printUrl = window.location.origin + window.location.pathname + '?print=order';
         window.open(printUrl, '_blank');
@@ -1540,11 +1551,10 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                     setSelectionMode(true);
                                 }
                             }}
-                            className={`w-9 h-9 aspect-square shrink-0 rounded-full flex items-center justify-center transition-all border ${
-                                selectionMode
+                            className={`w-9 h-9 aspect-square shrink-0 rounded-full flex items-center justify-center transition-all border ${selectionMode
                                     ? 'bg-primary text-dark-bg border-primary'
                                     : 'bg-white/5 text-white/40 border-white/10 hover:text-primary'
-                            }`}
+                                }`}
                             title={selectionMode ? 'Cancelar seleção' : 'Selecionar pedidos'}
                         >
                             <span className="material-icons-round text-lg">{selectionMode ? 'close' : 'checklist'}</span>
@@ -1568,13 +1578,11 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                     <div className="flex items-center justify-between bg-dark-card/80 backdrop-blur-md border border-white/10 rounded-2xl px-4 py-3 animate-in fade-in slide-in-from-top-3 duration-300">
                         <button
                             onClick={() => toggleSelectAll(visibleOrders)}
-                            className={`flex items-center gap-2 text-[9px] font-black uppercase tracking-widest transition-all ${
-                                allSelected ? 'text-primary' : 'text-white/40 hover:text-white'
-                            }`}
+                            className={`flex items-center gap-2 text-[9px] font-black uppercase tracking-widest transition-all ${allSelected ? 'text-primary' : 'text-white/40 hover:text-white'
+                                }`}
                         >
-                            <span className={`material-icons-round text-base ${
-                                allSelected ? 'text-primary' : selectedOrderIds.size > 0 ? 'text-primary/60' : 'text-white/30'
-                            }`}>
+                            <span className={`material-icons-round text-base ${allSelected ? 'text-primary' : selectedOrderIds.size > 0 ? 'text-primary/60' : 'text-white/30'
+                                }`}>
                                 {allSelected ? 'check_box' : selectedOrderIds.size > 0 ? 'indeterminate_check_box' : 'check_box_outline_blank'}
                             </span>
                             {allSelected ? 'Desselecionar todos' : 'Selecionar todos'}
@@ -1638,23 +1646,21 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                     <div
                         key={order.id}
                         onClick={() => selectionMode && toggleOrderSelection(order.id)}
-                        className={`bg-dark-card/60 backdrop-blur-md border rounded-lg p-4 space-y-3 premium-shadow transition-all ${
-                            selectionMode
+                        className={`bg-dark-card/60 backdrop-blur-md border rounded-lg p-4 space-y-3 premium-shadow transition-all ${selectionMode
                                 ? selectedOrderIds.has(order.id)
                                     ? 'border-primary/60 bg-primary/5 cursor-pointer'
                                     : 'border-white/5 hover:border-primary/20 cursor-pointer opacity-60'
                                 : showOrderTrash
                                     ? 'border-rose-500/20 opacity-80'
                                     : 'border-white/5 hover:border-primary/20'
-                        }`}
+                            }`}
                     >
                         <div className="flex justify-between items-center">
                             <div className="flex gap-2 items-center">
                                 {selectionMode ? (
                                     <span
-                                        className={`material-icons-round text-xl transition-all ${
-                                            selectedOrderIds.has(order.id) ? 'text-primary' : 'text-white/20'
-                                        }`}
+                                        className={`material-icons-round text-xl transition-all ${selectedOrderIds.has(order.id) ? 'text-primary' : 'text-white/20'
+                                            }`}
                                         onClick={(e) => { e.stopPropagation(); toggleOrderSelection(order.id); }}
                                     >
                                         {selectedOrderIds.has(order.id) ? 'check_box' : 'check_box_outline_blank'}
@@ -1673,15 +1679,15 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                 </span>
                             </div>
                             {!selectionMode && (
-                            <button
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    updatePaymentStatus(order.id, order.payment_status === 'pago' ? 'pendente' : 'pago');
-                                }}
-                                className={`px-2 py-1 rounded-md text-[8px] font-black uppercase tracking-widest transition-all active:scale-95 border ${order.payment_status === 'pago' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-rose-500/20 text-rose-500 border-rose-500/40 animate-pulse'
-                                    }`}>
-                                {order.payment_status === 'pago' ? 'Pago' : 'Confirmar Pagamento'}
-                            </button>
+                                <button
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        updatePaymentStatus(order.id, order.payment_status === 'pago' ? 'pendente' : 'pago');
+                                    }}
+                                    className={`px-2 py-1 rounded-md text-[8px] font-black uppercase tracking-widest transition-all active:scale-95 border ${order.payment_status === 'pago' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-rose-500/20 text-rose-500 border-rose-500/40 animate-pulse'
+                                        }`}>
+                                    {order.payment_status === 'pago' ? 'Pago' : 'Confirmar Pagamento'}
+                                </button>
                             )}
                         </div>
 
@@ -1692,9 +1698,20 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
 
                         <div className="bg-dark-bg/60 rounded-lg p-4 space-y-2 border border-white/5">
                             {order.order_items?.map((item, idx) => (
-                                <div key={idx} className="flex justify-between text-[11px] font-bold">
-                                    <span className="text-white/60">{item.quantity}x {item.product_name}</span>
-                                    <span className="text-white/40">{formatCurrency(item.price_cents)}</span>
+                                <div key={idx} className="space-y-1">
+                                    <div className="flex justify-between text-[11px] font-bold">
+                                        <span className="text-white/60">{item.quantity}x {item.product_name}</span>
+                                        <span className="text-white/40">{formatCurrency(item.price_cents)}</span>
+                                    </div>
+                                    {Array.isArray(item.options) && item.options.length > 0 && (
+                                        <div className="pl-3 flex flex-col gap-0.5">
+                                            {item.options.map((opt: string, optIdx: number) => (
+                                                <span key={optIdx} className="text-[9px] font-black text-primary/80 uppercase tracking-tight">
+                                                    + {opt}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    )}
                                 </div>
                             ))}
                             <div className="h-px bg-white/5 my-2"></div>
@@ -1959,9 +1976,20 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                     </div>
                                     <div className="space-y-1">
                                         {order.order_items?.map((item, idx) => (
-                                            <div key={idx} className="flex gap-2 text-xs font-bold bg-white/5 p-1 rounded-md border border-white/5">
-                                                <span className="text-dark-bg bg-primary w-4 h-4 rounded-md flex items-center justify-center text-[7px] font-black shadow-lg shadow-primary/20">{item.quantity}</span>
-                                                <span className="text-white/80 flex-1 leading-tight text-[9px]">{item.product_name}</span>
+                                            <div key={idx} className="bg-white/5 p-1.5 rounded-md border border-white/5 space-y-1">
+                                                <div className="flex gap-2 text-xs font-bold items-center">
+                                                    <span className="text-dark-bg bg-primary w-4 h-4 shrink-0 rounded-md flex items-center justify-center text-[7px] font-black shadow-lg shadow-primary/20">{item.quantity}</span>
+                                                    <span className="text-white/80 flex-1 leading-tight text-[9px]">{item.product_name}</span>
+                                                </div>
+                                                {Array.isArray(item.options) && item.options.length > 0 && (
+                                                    <div className="pl-6 flex flex-col gap-0.5">
+                                                        {item.options.map((opt: string, optIdx: number) => (
+                                                            <span key={optIdx} className="text-[8px] font-black text-primary uppercase leading-tight">
+                                                                + {opt}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                )}
                                             </div>
                                         ))}
                                     </div>
@@ -2488,12 +2516,23 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                     <p className="text-[9px] font-black uppercase text-white/20 tracking-widest">Itens do Pedido</p>
                                     <div className="space-y-2">
                                         {selectedOrder.order_items?.map((item, idx) => (
-                                            <div key={idx} className="flex justify-between items-center bg-white/5 p-3 rounded-lg border border-white/5">
-                                                <div className="flex items-center gap-3">
-                                                    <span className="w-6 h-6 bg-primary rounded-lg flex items-center justify-center text-dark-bg font-black text-[9px]">{item.quantity}x</span>
-                                                    <span className="text-[11px] font-bold text-white/80">{item.product_name}</span>
+                                            <div key={idx} className="bg-white/5 p-3 rounded-lg border border-white/5 space-y-1.5">
+                                                <div className="flex justify-between items-center">
+                                                    <div className="flex items-center gap-3">
+                                                        <span className="w-6 h-6 shrink-0 bg-primary rounded-lg flex items-center justify-center text-dark-bg font-black text-[9px]">{item.quantity}x</span>
+                                                        <span className="text-[11px] font-bold text-white/80">{item.product_name}</span>
+                                                    </div>
+                                                    <span className="text-[11px] font-black text-white/40 ">{formatCurrency(item.price_cents)}</span>
                                                 </div>
-                                                <span className="text-[11px] font-black text-white/40 ">{formatCurrency(item.price_cents)}</span>
+                                                {Array.isArray(item.options) && item.options.length > 0 && (
+                                                    <div className="pl-9 flex flex-col gap-0.5">
+                                                        {item.options.map((opt: string, optIdx: number) => (
+                                                            <span key={optIdx} className="text-[9px] font-black text-primary/90 uppercase tracking-tight">
+                                                                + {opt}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                )}
                                             </div>
                                         ))}
                                     </div>
