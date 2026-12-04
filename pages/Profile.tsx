@@ -197,36 +197,6 @@ const Profile: React.FC<ProfileProps> = ({
           </div>
         </section>
 
-        {/* Últimos Pedidos - Lista Rápida */}
-        <section>
-          <h3 className="text-sm font-black uppercase tracking-tight text-white/40 mb-2">Pedidos Recentes</h3>
-          {lastOrders.length === 0 ? (
-            <div className="bg-dark-card/50 p-6 rounded-2xl border border-white/5 text-center flex flex-col items-center justify-center">
-              <span className="material-icons-round text-white/5 text-3xl mb-2">receipt_long</span>
-              <p className="text-[10px] text-white/20 font-black uppercase tracking-widest">Lista vazia</p>
-            </div>
-          ) : (
-            <div className="bg-dark-card rounded-3xl border border-white/5 overflow-hidden shadow-xl">
-              {lastOrders.map((order, idx) => (
-                <div key={order.id} className={`p-4 flex items-center justify-between ${idx !== lastOrders.length - 1 ? 'border-b border-white/5' : ''}`}>
-                  <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-xl bg-dark-bg flex items-center justify-center border border-white/5 text-primary">
-                      <span className="material-icons-round text-lg">receipt_long</span>
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-sm">Pedido #{order.short_id || order.id.slice(0, 5)}</h4>
-                      <p className="text-[10px] text-dark-text-secondary">{new Date(order.created_at).toLocaleDateString('pt-BR')}</p>
-                    </div>
-                  </div>
-                  <span className="text-sm font-black text-white">R$ {(order.total_cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-
-
       </main>
     </div>
   );

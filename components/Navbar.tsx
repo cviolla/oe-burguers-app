@@ -17,7 +17,7 @@ const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, cartCount, onL
   ];
 
   return (
-    <nav className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-md bg-dark-card/8 backdrop-blur-2xl border border-white/10 px-6 py-2.5 flex items-center justify-between z-50 rounded-[2.5rem] shadow-2xl">
+    <nav className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-md bg-dark-card/85 backdrop-blur-2xl border border-white/10 px-6 py-2.5 flex items-center justify-between z-50 rounded-[2.5rem] shadow-2xl">
       {tabs.map((tab) => (
         <button
           key={tab.view}

@@ -106,7 +106,7 @@ const OrderHistory: React.FC<OrderHistoryProps> = ({ onBack, onRepeatOrder, user
                   <div className="flex justify-between items-start mb-4">
                     <div className="flex items-center gap-4">
                       <div className="w-14 h-14 rounded-2xl overflow-hidden flex-shrink-0 border border-white/5">
-                        <img src={order.order_items?.[0]?.image || 'https://via.placeholder.com/150'} alt="Pedido" className="w-full h-full object-cover" />
+                        <img src={order.order_items?.[0]?.image || 'https://via.placeholder.com/150'} alt="Pedido" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">

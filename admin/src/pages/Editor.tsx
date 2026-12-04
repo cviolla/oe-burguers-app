@@ -256,14 +256,28 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
     };
 
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const audioRef = useRef<HTMLAudioElement | null>(null);
     const audioContextRef = useRef<AudioContext | null>(null);
     const [hasInteracted, setHasInteracted] = useState(false);
     const [newOrderAlert, setNewOrderAlert] = useState<Order | null>(null);
+    const newOrderAlertRef = useRef<Order | null>(null);
+    const alarmTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const fetchOrdersDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    useEffect(() => {
+        newOrderAlertRef.current = newOrderAlert;
+    }, [newOrderAlert]);
+
+    const scheduleFetchOrders = () => {
+        if (fetchOrdersDebounceRef.current) {
+            clearTimeout(fetchOrdersDebounceRef.current);
+        }
+        fetchOrdersDebounceRef.current = setTimeout(() => {
+            fetchOrders();
+        }, 300);
+    };
 
     const playNotificationSound = (isLoop = false) => {
         try {
-            // Web Audio API (Synthesized Alarm)
             const AudioContextClass = (window.AudioContext || (window as any).webkitAudioContext);
             if (!audioContextRef.current) {
                 audioContextRef.current = new AudioContextClass();
@@ -272,6 +286,8 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
             const context = audioContextRef.current;
 
             const playTone = () => {
+                if (isLoop && !newOrderAlertRef.current) return;
+
                 const osc = context.createOscillator();
                 const gain = context.createGain();
 
@@ -279,14 +295,13 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                 osc.type = 'square';
 
                 const now = context.currentTime;
-                // Frequência bem alta e irritante (estilo alarme de incêndio/sirene industrial)
                 osc.frequency.setValueAtTime(1400, now);
                 osc.frequency.exponentialRampToValueAtTime(1100, now + 0.1);
                 osc.frequency.exponentialRampToValueAtTime(1400, now + 0.2);
                 osc.frequency.exponentialRampToValueAtTime(1100, now + 0.3);
 
                 gain.gain.setValueAtTime(0, now);
-                gain.gain.linearRampToValueAtTime(0.5, now + 0.02); // Volume 50% (bem alto)
+                gain.gain.linearRampToValueAtTime(0.5, now + 0.02);
                 gain.gain.linearRampToValueAtTime(0.3, now + 0.1);
                 gain.gain.linearRampToValueAtTime(0, now + 0.4);
 
@@ -295,10 +310,10 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                 osc.start();
                 osc.stop(now + 0.4);
 
-                if (isLoop && newOrderAlert) {
-                    // Repetição agressiva a cada 600ms
-                    setTimeout(() => {
-                        if (newOrderAlert) playTone();
+                if (isLoop && newOrderAlertRef.current) {
+                    if (alarmTimerRef.current) clearTimeout(alarmTimerRef.current);
+                    alarmTimerRef.current = setTimeout(() => {
+                        if (newOrderAlertRef.current) playTone();
                     }, 600);
                 }
             };
@@ -308,32 +323,20 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
             } else {
                 playTone();
             }
-
-            // HTML Audio Element (MP3)
-            if (audioRef.current) {
-                audioRef.current.loop = isLoop;
-                audioRef.current.play().catch(err => console.warn('Audio Element blocked:', err));
-            }
         } catch (e) {
             console.error('Audio error:', e);
         }
     };
 
     useEffect(() => {
-        // Alerta sonoro via Data URI (Verified strident alarm sound)
-        const base64Beep = 'data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YV9vT18A' + 'A'.repeat(1000); // Placeholder for a louder sound if needed, but the synthesizer will be the main driver
-        audioRef.current = new Audio(base64Beep);
-
         const handleInteraction = () => {
             setHasInteracted(true);
             console.log('✅ Interação detectada: Ativando sistemas de notificação');
 
-            // Solicitar permissão de push nativo
             if ('Notification' in window && Notification.permission === 'default') {
                 Notification.requestPermission();
             }
 
-            // Desbloquear sistema de áudio
             playNotificationSound(false);
             window.removeEventListener('click', handleInteraction);
         };
@@ -341,10 +344,8 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
 
         return () => {
             window.removeEventListener('click', handleInteraction);
-            if (audioRef.current) {
-                audioRef.current.pause();
-                audioRef.current = null;
-            }
+            if (alarmTimerRef.current) clearTimeout(alarmTimerRef.current);
+            if (fetchOrdersDebounceRef.current) clearTimeout(fetchOrdersDebounceRef.current);
         };
     }, []);
 
@@ -353,9 +354,9 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
         if (newOrderAlert && hasInteracted) {
             console.log('🎵 Disparando som para novo pedido:', newOrderAlert.client_name);
             playNotificationSound(true);
-        } else if (!newOrderAlert && audioRef.current) {
-            audioRef.current.pause();
-            audioRef.current.currentTime = 0;
+        } else if (!newOrderAlert && alarmTimerRef.current) {
+            clearTimeout(alarmTimerRef.current);
+            alarmTimerRef.current = null;
         }
     }, [newOrderAlert, hasInteracted]);
 
@@ -366,6 +367,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
         runOrdersPurge();
 
         console.log('🔌 Iniciando conexão Realtime para pedidos...');
+        let fallbackInterval: ReturnType<typeof setInterval> | null = null;
 
         const channel = supabase
             .channel('admin_orders_channel')
@@ -383,19 +385,16 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                         const newOrder = payload.new;
                         console.log('📦 Novo pedido identificado:', newOrder.client_name);
 
-                        // Atualiza as listas imediatamente
-                        fetchOrders();
+                        scheduleFetchOrders();
                         onRefresh?.();
 
-                        // Dispara o alerta visual e sonoro
                         setNewOrderAlert(newOrder);
 
-                        // Push Notification (Nativa)
                         if (Notification.permission === 'granted') {
                             new Notification('🍔 NOVO PEDIDO!', {
                                 body: `${newOrder.client_name} - R$ ${(newOrder.total_cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-                                icon: '/favicon.ico',
-                                tag: 'new-order-' + newOrder.id // Evita duplicatas se disparar várias vezes
+                                icon: `${import.meta.env.BASE_URL}admin-favicon.png`,
+                                tag: 'new-order-' + newOrder.id
                             });
                         }
                     }
@@ -409,34 +408,41 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                     table: 'order_items'
                 },
                 () => {
-                    fetchOrders();
+                    scheduleFetchOrders();
                 }
             )
             .subscribe((status, err) => {
                 console.log('📡 Status da Conexão Realtime:', status);
                 if (err) console.error('❌ Erro na assinatura Realtime:', err);
 
-                if (status === 'CHANNEL_ERROR') {
+                if (status === 'CHANNEL_ERROR' && !fallbackInterval) {
                     console.error('⚠️ Falha no canal. Verifique se o Realtime está ativo no banco.');
-                    // Fallback de polling caso o Realtime falhe
-                    const interval = setInterval(() => fetchOrders(), 30000);
-                    return () => clearInterval(interval);
+                    fallbackInterval = setInterval(() => {
+                        if (!document.hidden) fetchOrders();
+                    }, 30000);
                 }
             });
 
-        // Cleanup da subscrição
         return () => {
             console.log('🔌 Fechando conexão Realtime...');
+            if (fallbackInterval) clearInterval(fallbackInterval);
             supabase.removeChannel(channel);
         };
     }, []);
 
-    // Fallback de segurança: Verificar novos pedidos a cada 60 segundos (opcional, já temos no realtime)
+    // Fallback de segurança: Verificar novos pedidos a cada 60s (apenas se aba visível) + ao retornar para a aba
     useEffect(() => {
         const interval = setInterval(() => {
-            fetchOrders();
+            if (!document.hidden) fetchOrders();
         }, 60000);
-        return () => clearInterval(interval);
+        const handleVisibilityChange = () => {
+            if (!document.hidden) fetchOrders();
+        };
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        return () => {
+            clearInterval(interval);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+        };
     }, []);
 
     const [onlineTime, setOnlineTime] = useState(0);
@@ -865,6 +871,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                 .from('oe-burguers-assets')
                 .upload(filePath, compressedBlob, {
                     contentType: 'image/webp',
+                    cacheControl: '31536000',
                     upsert: true
                 });
 
@@ -1388,7 +1395,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
 
                 {/* Desktop Logo Area */}
                 <div className="hidden md:flex flex-col items-center mb-8 w-full px-6 text-center pt-8">
-                    <img src="/admin-logo.png" className="w-24 h-24 object-contain mb-4 drop-shadow-[0_0_15px_rgba(255,183,0,0.1)]" alt="OE Logo" onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.parentElement?.querySelector('.logo-fallback')?.classList.remove('hidden'); }} />
+                    <img src={`${import.meta.env.BASE_URL}admin-logo.png`} className="w-24 h-24 object-contain mb-4 drop-shadow-[0_0_15px_rgba(255,183,0,0.1)]" alt="OE Logo" onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.parentElement?.querySelector('.logo-fallback')?.classList.remove('hidden'); }} />
                     <div className="logo-fallback hidden w-24 h-24 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
                         <span className="material-icons-round text-primary text-4xl">admin_panel_settings</span>
                     </div>
@@ -2119,6 +2126,9 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                             <div className="w-14 h-14 bg-white/5 rounded-xl overflow-hidden border border-white/5 p-1 shrink-0 group-hover:scale-105 transition-transform">
                                                 <img
                                                     src={product.image}
+                                                    alt={product.name}
+                                                    loading="lazy"
+                                                    decoding="async"
                                                     className="w-full h-full object-cover rounded-lg pointer-events-none select-none"
                                                     draggable="false"
                                                 />

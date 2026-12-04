@@ -13,8 +13,9 @@ const Onboarding: React.FC<OnboardingProps> = ({ onStart, onLogin, onViewLegal }
       {/* Background Image with optimized quality */}
       <div className="absolute inset-0 z-0">
         <img
-          src="https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?q=80&w=2071&auto=format&fit=crop"
+          src="https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?q=75&w=900&auto=format&fit=crop"
           alt="Hambúrguer Gourmet"
+          decoding="async"
           className="w-full h-full object-cover brightness-[0.3]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-dark-bg via-dark-bg/90 to-transparent"></div>
@@ -28,6 +29,8 @@ const Onboarding: React.FC<OnboardingProps> = ({ onStart, onLogin, onViewLegal }
             <img
               src="/logo.png"
               alt="OE BURGUER'S"
+              fetchPriority="high"
+              decoding="async"
               className="h-[76px] object-contain drop-shadow-[0_0_15px_rgba(255,173,0,0.2)] animate-logo"
             />
             {/* Crown (Separate element or icon to animate) */}
@@ -64,7 +67,7 @@ const Onboarding: React.FC<OnboardingProps> = ({ onStart, onLogin, onViewLegal }
             <div className="flex items-center justify-center gap-2">
               <div className="flex -space-x-2">
                 {[1, 2, 3, 4].map(i => (
-                  <img key={i} src={`https://i.pravatar.cc/100?u=${i}`} className="w-6 h-6 rounded-full border border-dark-bg" alt="User" />
+                  <img key={i} src={`https://i.pravatar.cc/100?u=${i}`} loading="lazy" decoding="async" width={24} height={24} className="w-6 h-6 rounded-full border border-dark-bg" alt="User" />
                 ))}
               </div>
               <p className="text-[10px] text-dark-text-secondary font-bold uppercase tracking-widest">

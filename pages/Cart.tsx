@@ -56,7 +56,7 @@ const Cart: React.FC<CartProps> = ({ cartItems, onUpdateQty, onRemove, onClear, 
           <div className="bg-dark-card rounded-3xl border border-white/5 overflow-hidden shadow-xl">
             {cartItems.map((item, idx) => (
               <div key={item.cartId || item.id} className={`p-4 flex gap-4 ${idx !== cartItems.length - 1 ? 'border-b border-white/5' : ''}`}>
-                <img src={item.image} alt={item.name} className="w-14 h-14 rounded-2xl object-cover shrink-0" />
+                <img src={item.image} alt={item.name} loading="lazy" decoding="async" className="w-14 h-14 rounded-2xl object-cover shrink-0" />
                 <div className="flex-1 flex flex-col justify-between py-1">
                   <div>
                     <div className="flex justify-between">

@@ -298,6 +298,8 @@ const ProductCard: React.FC<{
       <img
         src={product.image}
         alt={product.name}
+        loading="lazy"
+        decoding="async"
         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 pointer-events-none select-none"
         draggable="false"
       />
@@ -308,7 +310,7 @@ const ProductCard: React.FC<{
     <div className="flex flex-col justify-between flex-1 py-1">
       <div>
         <h4 className="font-black text-sm text-white group-hover:text-primary transition-colors line-clamp-1 tracking-tight mb-1">{product.name}</h4>
-        <p className="text-[10px] text-white/30 line-clamp-2 leading-tight font-medium">{product.description}</p>
+        <p className="text-[10px] text-white/55 line-clamp-2 leading-tight font-medium">{product.description}</p>
       </div>
       <div className="flex items-end justify-between">
         <div className="flex flex-col">

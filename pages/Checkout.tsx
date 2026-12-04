@@ -156,7 +156,7 @@ const Checkout: React.FC<CheckoutProps> = ({
         <section className="space-y-4 animate-fade-in">
           <div className="flex items-center gap-2 mb-2">
             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-              <span className="material-symbols-outlined text-[20px]">person</span>
+              <span className="material-icons-round text-[20px]">person</span>
             </div>
             <h2 className="text-base font-bold">Seus Dados</h2>
           </div>
@@ -199,7 +199,7 @@ const Checkout: React.FC<CheckoutProps> = ({
         {/* Delivery Type / Scheduling */}
         <section>
           <div className="flex items-center gap-2 mb-4">
-            <span className="material-symbols-outlined text-primary">schedule</span>
+            <span className="material-icons-round text-primary">schedule</span>
             <h2 className="text-base font-bold">Tipo de Entrega</h2>
           </div>
 
@@ -244,7 +244,7 @@ const Checkout: React.FC<CheckoutProps> = ({
           <section className="animate-fade-in" style={{ animationDelay: '100ms' }}>
             <div className="flex items-center gap-2 mb-4">
               <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-                <span className="material-symbols-outlined text-[20px]">location_on</span>
+                <span className="material-icons-round text-[20px]">location_on</span>
               </div>
               <h2 className="text-base font-bold">Informações de Entrega</h2>
             </div>
@@ -277,7 +277,7 @@ const Checkout: React.FC<CheckoutProps> = ({
                 )}
                 {formData.neighborhood && hasPossibleMatch && !neighborhoodFee && (
                   <div className="flex items-center gap-1.5 ml-1 mt-1">
-                    <span className="material-symbols-outlined text-[12px] text-primary animate-pulse">verified</span>
+                    <span className="material-icons-round text-[12px] text-primary animate-pulse">verified</span>
                     <p className="text-[9px] text-primary font-black uppercase tracking-widest">
                       Identificamos cobertura! Continue digitando...
                     </p>
@@ -339,7 +339,7 @@ const Checkout: React.FC<CheckoutProps> = ({
         <section className="animate-fade-in" style={{ animationDelay: '200ms' }}>
           <div className="flex items-center gap-2 mb-4">
             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-              <span className="material-symbols-outlined text-[20px]">notes</span>
+              <span className="material-icons-round text-[20px]">notes</span>
             </div>
             <h2 className="text-base font-bold">Observações do Pedido</h2>
           </div>
@@ -357,7 +357,7 @@ const Checkout: React.FC<CheckoutProps> = ({
         <section className="animate-fade-in" style={{ animationDelay: '300ms' }}>
           <div className="flex items-center gap-2 mb-4">
             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-              <span className="material-symbols-outlined text-[20px]">payments</span>
+              <span className="material-icons-round text-[20px]">payments</span>
             </div>
             <h2 className="text-base font-bold">Forma de Pagamento</h2>
           </div>

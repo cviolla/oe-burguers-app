@@ -100,10 +100,12 @@ function App() {
   };
 
   const refreshData = () => {
-    fetchProducts();
-    fetchDeliveryFees();
-    fetchAddons();
-    fetchStoreStatus();
+    Promise.all([
+      fetchProducts(),
+      fetchDeliveryFees(),
+      fetchAddons(),
+      fetchStoreStatus()
+    ]);
   };
 
   useEffect(() => {

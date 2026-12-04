@@ -21,23 +21,21 @@ interface DialogConfig {
 import Home from './pages/Home';
 import ProductDetail from './pages/ProductDetail';
 import Cart from './pages/Cart';
-import Coupons from './pages/Coupons';
 import Checkout, { CheckoutData } from './pages/Checkout';
-import Profile from './pages/Profile';
-import OrderHistory from './pages/OrderHistory';
-import Addresses from './pages/Addresses';
-import Scheduling from './pages/Scheduling';
-import Notifications from './pages/Notifications';
-import PaymentMethods from './pages/PaymentMethods';
-
-
-import Settings from './pages/Settings';
 import Onboarding from './pages/Onboarding';
-import Login from './pages/Login';
 import Navbar from './components/Navbar';
-import Legal from './pages/Legal';
 
-import StoreInfo from './pages/StoreInfo';
+const Coupons = React.lazy(() => import('./pages/Coupons'));
+const Profile = React.lazy(() => import('./pages/Profile'));
+const OrderHistory = React.lazy(() => import('./pages/OrderHistory'));
+const Addresses = React.lazy(() => import('./pages/Addresses'));
+const Scheduling = React.lazy(() => import('./pages/Scheduling'));
+const Notifications = React.lazy(() => import('./pages/Notifications'));
+const PaymentMethods = React.lazy(() => import('./pages/PaymentMethods'));
+const Settings = React.lazy(() => import('./pages/Settings'));
+const Login = React.lazy(() => import('./pages/Login'));
+const Legal = React.lazy(() => import('./pages/Legal'));
+const StoreInfo = React.lazy(() => import('./pages/StoreInfo'));
 
 const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<AppView>('onboarding');
@@ -260,11 +258,13 @@ const App: React.FC = () => {
   }, [userName, userPhone]);
 
   useEffect(() => {
-    fetchProducts();
-    fetchDeliveryFees();
-    fetchAddons();
-    fetchStoreStatus();
-    fetchCategories();
+    Promise.all([
+      fetchProducts(),
+      fetchDeliveryFees(),
+      fetchAddons(),
+      fetchStoreStatus(),
+      fetchCategories()
+    ]);
 
     window.history.replaceState({ view: currentView }, '');
 
@@ -392,13 +392,26 @@ const App: React.FC = () => {
     };
 
     checkOpenStatus();
-    const timer = setInterval(() => {
-      checkOpenStatus();
+    const statusTimer = setInterval(checkOpenStatus, 30000);
+    const syncData = () => {
+      if (document.hidden) return;
       fetchStoreStatus();
       fetchProducts();
       if (userPhone) fetchUserOrders(userPhone);
-    }, 30000);
-    return () => clearInterval(timer);
+    };
+    const syncTimer = setInterval(syncData, 120000);
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        checkOpenStatus();
+        syncData();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      clearInterval(statusTimer);
+      clearInterval(syncTimer);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, [storeStatus, userPhone]);
 
   // Efeito para garantir que views restritas não sejam acessadas se a loja fechar subitamente
@@ -1149,7 +1162,9 @@ ${orderData.paymentMethod.toUpperCase() === 'PIX' ? '\n*Chave PIX (CNPJ):*\n4933
   return (
     <div className={`flex flex-col min-h-screen max-w-md md:max-w-4xl mx-auto relative shadow-2xl bg-dark-bg transition-all duration-500`}>
       <main className="flex-1 overflow-visible">
-        {renderView()}
+        <React.Suspense fallback={<div className="min-h-screen bg-dark-bg" />}>
+          {renderView()}
+        </React.Suspense>
       </main>
       {showNavbar && (
         <Navbar
