@@ -1155,7 +1155,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                             <h2 className="text-lg font-black  tracking-tighter uppercase leading-none">
                                 {showArchivedClients ? 'Clientes Arquivados' : 'Gestão de Clientes'}
                             </h2>
-                            <p className="text-[9px] text-white/20 font-black uppercase tracking-widest">
+                            <p className="text-[11px] text-white/20 font-black uppercase tracking-widest">
                                 {showArchivedClients ? 'Base de clientes inativos ou arquivados' : 'Base de dados e comportamento de compra'}
                             </p>
                         </div>
@@ -1166,7 +1166,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                 <button
                                     key={range}
                                     onClick={() => setTimeRange(range as any)}
-                                    className={`px-2 py-1 text-[8px] font-black uppercase rounded-md transition-all ${timeRange === range ? 'bg-primary text-dark-bg' : 'text-white/40 hover:text-white'
+                                    className={`px-2 py-1 text-[11px] font-black uppercase rounded-md transition-all ${timeRange === range ? 'bg-primary text-dark-bg' : 'text-white/40 hover:text-white'
                                         }`}
                                 >
                                     {range === 'all' ? 'Tudo' : `${range}D`}
@@ -1183,13 +1183,13 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                 placeholder="Buscar por nome, telefone ou bairro..."
                                 value={clientSearch}
                                 onChange={(e) => setClientSearch(e.target.value)}
-                                className="w-full bg-dark-card/40 border border-white/5 rounded-lg py-2.5 pl-11 pr-4 text-[11px] focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all placeholder:text-white/10"
+                                className="w-full bg-dark-card/40 border border-white/5 rounded-lg py-2.5 pl-11 pr-4 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all placeholder:text-white/10"
                             />
                         </div>
                         <div className="flex items-center gap-2">
                             <button
                                 onClick={() => setIsCreatingClient(true)}
-                                className="h-10 px-5 rounded-full bg-primary text-dark-bg font-black uppercase text-[10px] tracking-widest flex items-center gap-2 shadow-xl shadow-primary/20 active:scale-95 transition-all"
+                                className="h-10 px-5 rounded-full bg-primary text-dark-bg font-black uppercase text-xs tracking-widest flex items-center gap-2 shadow-xl shadow-primary/20 active:scale-95 transition-all"
                             >
                                 <span className="material-icons-round text-base">person_add</span>
                                 Novo Cliente
@@ -1209,19 +1209,19 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <div className="bg-dark-card p-4 rounded-xl border border-white/5 space-y-1 premium-shadow relative overflow-hidden group">
                             <div className="absolute -right-4 -top-4 w-16 h-16 bg-primary/5 rounded-full blur-2xl group-hover:bg-primary/10 transition-all"></div>
-                            <p className="text-[8px] font-black text-white/20 uppercase tracking-[0.2em]">Total Clientes</p>
+                            <p className="text-[11px] font-black text-white/20 uppercase tracking-[0.2em]">Total Clientes</p>
                             <p className="text-xl font-black ">{clients.length}</p>
                         </div>
                         <div className="bg-dark-card p-4 rounded-xl border border-white/5 space-y-1 premium-shadow relative overflow-hidden group text-emerald-500">
-                            <p className="text-[8px] font-black text-emerald-500/30 uppercase tracking-[0.2em]">Faturamento Base</p>
+                            <p className="text-[11px] font-black text-emerald-500/30 uppercase tracking-[0.2em]">Faturamento Base</p>
                             <p className="text-xl font-black ">R$ {(clients.reduce((acc, curr) => acc + curr.total_spent_cents, 0) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p>
                         </div>
                         <div className="bg-dark-card p-4 rounded-xl border border-white/5 space-y-1 premium-shadow relative overflow-hidden group">
-                            <p className="text-[8px] font-black text-white/20 uppercase tracking-[0.2em]">Ticket Médio</p>
+                            <p className="text-[11px] font-black text-white/20 uppercase tracking-[0.2em]">Ticket Médio</p>
                             <p className="text-xl font-black ">{clients.length > 0 ? formatCurrency(clients.reduce((acc, curr) => acc + curr.total_spent_cents, 0) / clients.length) : 'R$ 0,00'}</p>
                         </div>
                         <div className="bg-dark-card p-4 rounded-xl border border-white/5 space-y-1 premium-shadow relative overflow-hidden group">
-                            <p className="text-[8px] font-black text-primary/40 uppercase tracking-[0.2em]">Fãs de VIP ⭐</p>
+                            <p className="text-[11px] font-black text-primary/40 uppercase tracking-[0.2em]">Fãs de VIP ⭐</p>
                             <p className="text-xl font-black ">{clients.filter(c => c.total_orders >= 5).length}</p>
                         </div>
                     </div>
@@ -1241,10 +1241,10 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                             {client.name || 'Cliente sem Nome'}
                                         </h3>
                                         {client.total_orders >= 5 && (
-                                            <span className="bg-primary text-dark-bg text-[7px] font-black uppercase px-2 py-0.5 rounded-full shadow-lg shadow-primary/20 animate-pulse">VIP ⭐</span>
+                                            <span className="bg-primary text-dark-bg text-[11px] font-black uppercase px-2 py-0.5 rounded-full shadow-lg shadow-primary/20 animate-pulse">VIP ⭐</span>
                                         )}
                                     </div>
-                                    <p className="text-[10px] font-black text-white/30 uppercase tracking-widest">{client.phone}</p>
+                                    <p className="text-xs font-black text-white/30 uppercase tracking-widest">{client.phone}</p>
                                 </div>
                                 <div className="flex gap-1.5" onClick={(e) => e.stopPropagation()}>
                                     <button
@@ -1279,11 +1279,11 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
 
                             <div className="grid grid-cols-2 gap-3 mb-4">
                                 <div className="bg-white/5 rounded-xl p-3 border border-white/5">
-                                    <p className="text-[7px] font-black text-white/20 uppercase tracking-widest mb-0.5">Pedidos</p>
+                                    <p className="text-[11px] font-black text-white/20 uppercase tracking-widest mb-0.5">Pedidos</p>
                                     <p className="text-lg font-black ">{client.total_orders}</p>
                                 </div>
                                 <div className="bg-white/5 rounded-xl p-3 border border-white/5">
-                                    <p className="text-[7px] font-black text-white/20 uppercase tracking-widest mb-0.5">Investido</p>
+                                    <p className="text-[11px] font-black text-white/20 uppercase tracking-widest mb-0.5">Investido</p>
                                     <p className="text-lg font-black  text-primary">{formatCurrency(client.total_spent_cents)}</p>
                                 </div>
                             </div>
@@ -1291,18 +1291,18 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                             <div className="space-y-2 pt-3 border-t border-white/5">
                                 <div className="flex items-center gap-2 text-white/40">
                                     <span className="material-icons-round text-xs">location_on</span>
-                                    <p className="text-[9px] font-bold uppercase tracking-wide truncate">{client.neighborhood || 'Não informado'}</p>
+                                    <p className="text-[11px] font-bold uppercase tracking-wide truncate">{client.neighborhood || 'Não informado'}</p>
                                 </div>
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2 text-white/20">
                                         <span className="material-icons-round text-xs">history</span>
-                                        <p className="text-[7px] font-black uppercase tracking-widest">Último: {new Date(client.last_order_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}</p>
+                                        <p className="text-[11px] font-black uppercase tracking-widest">Último: {new Date(client.last_order_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}</p>
                                     </div>
                                     <a
                                         href={`https://wa.me/55${client.phone?.replace(/\D/g, '')}`}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="text-[9px] font-black text-emerald-500 uppercase tracking-widest flex items-center gap-1 hover:underline"
+                                        className="text-[11px] font-black text-emerald-500 uppercase tracking-widest flex items-center gap-1 hover:underline"
                                     >
                                         <span className="material-icons-round text-[12px]">whatsapp</span> Contato
                                     </a>
@@ -1328,7 +1328,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                             <div className="p-6 border-b border-white/5 flex items-center justify-between">
                                 <div className="space-y-0.5">
                                     <h3 className="text-sm font-black uppercase tracking-widest ">Novo Cliente</h3>
-                                    <p className="text-[9px] text-white/20 font-black uppercase tracking-[0.2em]">Cadastrar manualmente</p>
+                                    <p className="text-[11px] text-white/20 font-black uppercase tracking-[0.2em]">Cadastrar manualmente</p>
                                 </div>
                                 <button onClick={() => setIsCreatingClient(false)} className="text-white/20 hover:text-white transition-colors">
                                     <span className="material-icons-round text-lg">close</span>
@@ -1337,7 +1337,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
 
                             <form onSubmit={handleCreateClient} className="p-8 space-y-6">
                                 <div className="space-y-2">
-                                    <label className="text-[9px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Nome</label>
+                                    <label className="text-[11px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Nome</label>
                                     <input
                                         type="text"
                                         required
@@ -1349,7 +1349,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-[9px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Telefone (WhatsApp)</label>
+                                    <label className="text-[11px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Telefone (WhatsApp)</label>
                                     <input
                                         type="tel"
                                         required
@@ -1358,7 +1358,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                         className="w-full bg-dark-bg border border-white/5 h-14 rounded-xl px-6 text-sm font-black focus:ring-2 focus:ring-primary focus:border-transparent outline-none shadow-inner"
                                         placeholder="Ex: 22998887766"
                                     />
-                                    <p className="text-[8px] text-white/10 ml-2 uppercase font-black tracking-widest">Apenas números com DDD</p>
+                                    <p className="text-[11px] text-white/10 ml-2 uppercase font-black tracking-widest">Apenas números com DDD</p>
                                 </div>
 
                                 <button
@@ -1381,7 +1381,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                             <div className="p-6 border-b border-white/5 flex items-center justify-between">
                                 <div className="space-y-0.5">
                                     <h3 className="text-sm font-black uppercase tracking-widest ">Editar Cliente</h3>
-                                    <p className="text-[9px] text-white/20 font-black uppercase tracking-[0.2em]">Atualizar informações</p>
+                                    <p className="text-[11px] text-white/20 font-black uppercase tracking-[0.2em]">Atualizar informações</p>
                                 </div>
                                 <button onClick={() => setEditingClient(null)} className="text-white/20 hover:text-white transition-colors">
                                     <span className="material-icons-round text-lg">close</span>
@@ -1390,7 +1390,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
 
                             <form onSubmit={handleUpdateClient} className="p-8 space-y-6">
                                 <div className="space-y-2">
-                                    <label className="text-[9px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Nome</label>
+                                    <label className="text-[11px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Nome</label>
                                     <input
                                         type="text"
                                         required
@@ -1402,14 +1402,14 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                 </div>
 
                                 <div className="space-y-2 opacity-60">
-                                    <label className="text-[9px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Telefone (WhatsApp)</label>
+                                    <label className="text-[11px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Telefone (WhatsApp)</label>
                                     <input
                                         type="tel"
                                         readOnly
                                         value={editingClient.phone}
                                         className="w-full bg-dark-bg/40 border border-white/5 h-14 rounded-xl px-6 text-sm font-black outline-none cursor-not-allowed"
                                     />
-                                    <p className="text-[8px] text-white/10 ml-2 uppercase font-black tracking-widest">Telefone não pode ser alterado</p>
+                                    <p className="text-[11px] text-white/10 ml-2 uppercase font-black tracking-widest">Telefone não pode ser alterado</p>
                                 </div>
 
                                 <button
@@ -1441,7 +1441,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                     </div>
                     <div className="space-y-1">
                         <h2 className="text-lg font-black text-white uppercase tracking-tighter leading-none">OE Administração</h2>
-                        <p className="text-[9px] text-primary font-bold uppercase tracking-[0.3em] opacity-80">Painel de Controle</p>
+                        <p className="text-[11px] text-primary font-bold uppercase tracking-[0.25em] opacity-80">Painel de Controle</p>
                     </div>
                 </div>
 
@@ -1464,7 +1464,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                         <span className={`material-icons-round text-2xl md:text-xl transition-transform duration-300 ${activeTab === tab.id ? 'scale-110 md:scale-100' : ''}`}>
                             {tab.icon}
                         </span>
-                        <span className="text-[9px] font-black uppercase tracking-widest leading-none md:text-[10px]">
+                        <span className="text-[10px] font-black uppercase tracking-wider leading-none md:text-xs">
                             {tab.id === 'pdv' ? 'Início' :
                                 tab.id === 'vendas' ? 'Vendas' :
                                     tab.id === 'clientes' ? 'Clientes' :
@@ -1488,7 +1488,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                 <div className="hidden md:flex mt-auto w-full p-4 border-t border-white/5">
                     <button
                         onClick={handleLogoutClick}
-                        className="w-full flex items-center gap-4 px-5 py-4 text-rose-500 hover:bg-rose-500/10 rounded-2xl transition-all font-black uppercase text-[10px] tracking-widest"
+                        className="w-full flex items-center gap-4 px-5 py-4 text-rose-500 hover:bg-rose-500/10 rounded-2xl transition-all font-black uppercase text-xs tracking-widest"
                     >
                         <span className="material-icons-round">logout</span>
                         Sair do Painel
@@ -1500,74 +1500,95 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
 
     const renderPDV = () => (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-5 duration-500">
-            <div className="bg-dark-card/40 border border-white/5 p-3 rounded-2xl flex flex-col gap-3 backdrop-blur-3xl premium-shadow mb-4 overflow-hidden relative group">
-                <div className="flex items-center justify-between">
+            <div className="bg-dark-card/40 border border-white/5 p-4 rounded-2xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 backdrop-blur-3xl premium-shadow mb-4 overflow-hidden relative group">
+                <div className="flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-500 ${storeStatus === 'open' ? 'bg-emerald-500/20 text-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.1)]' : storeStatus === 'closed' ? 'bg-rose-500/20 text-rose-500 shadow-[0_0_15px_rgba(244,63,94,0.1)]' : 'bg-primary/10 text-primary'}`}>
-                            <span className="material-icons-round text-xl">
+                        <div className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-500 ${storeStatus === 'open' ? 'bg-emerald-500/20 text-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.1)]' : storeStatus === 'closed' ? 'bg-rose-500/20 text-rose-500 shadow-[0_0_15px_rgba(244,63,94,0.1)]' : 'bg-primary/10 text-primary'}`}>
+                            <span className="material-icons-round text-2xl">
                                 {storeStatus === 'open' ? 'lock_open' : storeStatus === 'closed' ? 'lock' : 'schedule'}
                             </span>
                         </div>
                         <div className="space-y-0.5">
-                            <h3 className="text-[10px] font-black uppercase tracking-[0.2em] leading-tight opacity-40">Gestão de Disponibilidade</h3>
-                            <p className="text-[9px] text-primary font-black uppercase tracking-[0.05em]">Controle da Loja</p>
+                            <h3 className="text-xs font-black uppercase tracking-[0.16em] leading-tight text-white/50">Gestão de Disponibilidade</h3>
+                            <p className="text-[11px] text-primary font-black uppercase tracking-wider">Controle da Loja</p>
                         </div>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex items-center gap-2 lg:hidden">
                         <button
                             onClick={() => {
                                 setHasInteracted(true);
                                 playNotificationSound(false);
                             }}
-                            className="flex items-center gap-2 px-3 py-1.5 rounded-full border bg-white/5 border-white/10 text-white/40 hover:text-primary transition-all active:scale-95"
+                            className="w-11 h-11 rounded-full border bg-white/5 border-white/10 text-white/50 hover:text-primary flex items-center justify-center transition-all active:scale-95"
                             title="Testar Som de Alerta"
                         >
-                            <span className="material-icons-round text-sm">volume_up</span>
+                            <span className="material-icons-round text-lg">volume_up</span>
                         </button>
                         <button
                             onClick={() => setPushEnabled(!pushEnabled)}
-                            className={`flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all active:scale-95 ${pushEnabled ? 'bg-primary/20 border-primary text-primary' : 'bg-white/5 border-white/10 text-white/20'}`}
+                            className={`h-11 flex items-center gap-2 px-4 rounded-full border transition-all active:scale-95 ${pushEnabled ? 'bg-primary/20 border-primary text-primary' : 'bg-white/5 border-white/10 text-white/30'}`}
                         >
-                            <span className="material-icons-round text-sm">{pushEnabled ? 'notifications_active' : 'notifications_off'}</span>
-                            <span className="text-[9px] font-black uppercase tracking-widest">{pushEnabled ? 'Push Ativo' : 'Push Inativo'}</span>
+                            <span className="material-icons-round text-base">{pushEnabled ? 'notifications_active' : 'notifications_off'}</span>
+                            <span className="text-xs font-black uppercase tracking-wider">{pushEnabled ? 'Push Ativo' : 'Push Inativo'}</span>
                         </button>
                     </div>
                 </div>
 
-                {/* Grid for more efficiency */}
-                <div className="grid grid-cols-3 gap-2">
-                    <button
-                        onClick={() => handleUpdateStoreStatus('open')}
-                        className={`py-2.5 rounded-xl text-[9px] font-black uppercase tracking-[0.1em] transition-all duration-300 flex items-center justify-center gap-2 border ${storeStatus === 'open'
-                            ? 'bg-emerald-500 border-emerald-400 text-dark-bg shadow-lg shadow-emerald-500/20'
-                            : 'bg-white/5 border-white/5 text-white/30 hover:text-emerald-500'
-                            }`}
-                    >
-                        <span className="material-icons-round text-base">check_circle</span>
-                        Aberto
-                    </button>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <div className="hidden lg:flex items-center gap-2 pr-2 border-r border-white/10">
+                        <button
+                            onClick={() => {
+                                setHasInteracted(true);
+                                playNotificationSound(false);
+                            }}
+                            className="w-11 h-11 rounded-full border bg-white/5 border-white/10 text-white/50 hover:text-primary flex items-center justify-center transition-all active:scale-95"
+                            title="Testar Som de Alerta"
+                        >
+                            <span className="material-icons-round text-lg">volume_up</span>
+                        </button>
+                        <button
+                            onClick={() => setPushEnabled(!pushEnabled)}
+                            className={`h-11 flex items-center gap-2 px-4 rounded-full border transition-all active:scale-95 ${pushEnabled ? 'bg-primary/20 border-primary text-primary' : 'bg-white/5 border-white/10 text-white/30'}`}
+                        >
+                            <span className="material-icons-round text-base">{pushEnabled ? 'notifications_active' : 'notifications_off'}</span>
+                            <span className="text-xs font-black uppercase tracking-wider whitespace-nowrap">{pushEnabled ? 'Push Ativo' : 'Push Inativo'}</span>
+                        </button>
+                    </div>
 
-                    <button
-                        onClick={() => handleUpdateStoreStatus('auto')}
-                        className={`py-2.5 rounded-xl text-[9px] font-black uppercase tracking-[0.1em] transition-all duration-300 flex items-center justify-center gap-2 border ${storeStatus === 'auto'
-                            ? 'bg-amber-500 border-amber-400 text-dark-bg shadow-lg shadow-amber-500/20'
-                            : 'bg-white/5 border-white/5 text-white/30 hover:text-amber-500'
-                            }`}
-                    >
-                        <span className="material-icons-round text-base">schedule</span>
-                        Auto
-                    </button>
+                    <div className="grid grid-cols-3 gap-2 lg:flex lg:items-center">
+                        <button
+                            onClick={() => handleUpdateStoreStatus('open')}
+                            className={`h-11 px-4 lg:px-5 rounded-xl text-xs sm:text-[13px] font-black uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 border ${storeStatus === 'open'
+                                ? 'bg-emerald-500 border-emerald-400 text-dark-bg shadow-lg shadow-emerald-500/20'
+                                : 'bg-white/5 border-white/5 text-white/40 hover:text-emerald-500'
+                                }`}
+                        >
+                            <span className="material-icons-round text-lg">check_circle</span>
+                            Aberto
+                        </button>
 
-                    <button
-                        onClick={() => handleUpdateStoreStatus('closed')}
-                        className={`py-2.5 rounded-xl text-[9px] font-black uppercase tracking-[0.1em] transition-all duration-300 flex items-center justify-center gap-2 border ${storeStatus === 'closed'
-                            ? 'bg-rose-500 border-rose-400 text-white shadow-lg shadow-rose-500/20'
-                            : 'bg-white/5 border-white/5 text-white/30 hover:text-rose-500'
-                            }`}
-                    >
-                        <span className="material-icons-round text-base">block</span>
-                        Fechado
-                    </button>
+                        <button
+                            onClick={() => handleUpdateStoreStatus('auto')}
+                            className={`h-11 px-4 lg:px-5 rounded-xl text-xs sm:text-[13px] font-black uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 border ${storeStatus === 'auto'
+                                ? 'bg-amber-500 border-amber-400 text-dark-bg shadow-lg shadow-amber-500/20'
+                                : 'bg-white/5 border-white/5 text-white/40 hover:text-amber-500'
+                                }`}
+                        >
+                            <span className="material-icons-round text-lg">schedule</span>
+                            Auto
+                        </button>
+
+                        <button
+                            onClick={() => handleUpdateStoreStatus('closed')}
+                            className={`h-11 px-4 lg:px-5 rounded-xl text-xs sm:text-[13px] font-black uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 border ${storeStatus === 'closed'
+                                ? 'bg-rose-500 border-rose-400 text-white shadow-lg shadow-rose-500/20'
+                                : 'bg-white/5 border-white/5 text-white/40 hover:text-rose-500'
+                                }`}
+                        >
+                            <span className="material-icons-round text-lg">block</span>
+                            Fechado
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -1578,13 +1599,13 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                             ? `${selectedOrderIds.size} selecionado(s)`
                             : showOrderTrash ? 'Pedidos Cancelados' : 'Fila de Pedidos'}
                     </h2>
-                    <p className="text-[9px] text-white/20 font-black uppercase tracking-widest">
+                    <p className="text-[11px] text-white/20 font-black uppercase tracking-widest">
                         {selectionMode ? 'Modo de seleção ativo' : showOrderTrash ? 'Lixeira de pedidos' : 'Painel de controle de vendas'}
                     </p>
                 </div>
                 <div className="flex gap-2">
                     {!showOrderTrash && !selectionMode && (
-                        <span className="bg-primary/10 text-primary border border-primary/20 px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest flex items-center gap-2">
+                        <span className="bg-primary/10 text-primary border border-primary/20 px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-widest flex items-center gap-2">
                             <span className="w-1 h-1 bg-primary rounded-full animate-pulse"></span>
                             {orders.filter(o => o.status !== 'finalizado' && o.status !== 'cancelado').length} Ativos
                         </span>
@@ -1625,7 +1646,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                     <div className="flex items-center justify-between bg-dark-card/80 backdrop-blur-md border border-white/10 rounded-2xl px-4 py-3 animate-in fade-in slide-in-from-top-3 duration-300">
                         <button
                             onClick={() => toggleSelectAll(visibleOrders)}
-                            className={`flex items-center gap-2 text-[9px] font-black uppercase tracking-widest transition-all ${allSelected ? 'text-primary' : 'text-white/40 hover:text-white'
+                            className={`flex items-center gap-2 text-[11px] font-black uppercase tracking-widest transition-all ${allSelected ? 'text-primary' : 'text-white/40 hover:text-white'
                                 }`}
                         >
                             <span className={`material-icons-round text-base ${allSelected ? 'text-primary' : selectedOrderIds.size > 0 ? 'text-primary/60' : 'text-white/30'
@@ -1634,7 +1655,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                             </span>
                             {allSelected ? 'Desselecionar todos' : 'Selecionar todos'}
                         </button>
-                        <span className="text-[9px] text-white/30 font-bold">{visibleOrders.length} visíveis</span>
+                        <span className="text-[11px] text-white/30 font-bold">{visibleOrders.length} visíveis</span>
                     </div>
                 );
             })()}
@@ -1644,8 +1665,8 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                 <div className="fixed bottom-20 md:bottom-6 left-4 right-4 md:left-auto md:right-6 md:w-auto z-50 animate-in fade-in slide-in-from-bottom-4 duration-300">
                     <div className="bg-dark-card border border-white/15 rounded-2xl shadow-2xl shadow-black/60 backdrop-blur-xl overflow-hidden">
                         <div className="px-4 py-2 border-b border-white/5 flex items-center justify-between">
-                            <span className="text-[9px] font-black uppercase tracking-widest text-white/40">Ação em Lote</span>
-                            <span className="text-[9px] font-black text-primary">{selectedOrderIds.size} pedido(s)</span>
+                            <span className="text-[11px] font-black uppercase tracking-widest text-white/40">Ação em Lote</span>
+                            <span className="text-[11px] font-black text-primary">{selectedOrderIds.size} pedido(s)</span>
                         </div>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-white/5">
                             <button
@@ -1654,7 +1675,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                 className="flex flex-col items-center gap-1.5 px-5 py-3 bg-dark-card hover:bg-emerald-500/10 text-emerald-500 transition-all active:scale-95 disabled:opacity-40"
                             >
                                 <span className="material-icons-round text-xl">payments</span>
-                                <span className="text-[8px] font-black uppercase tracking-widest">Confirmar Pgto</span>
+                                <span className="text-[11px] font-black uppercase tracking-widest">Confirmar Pgto</span>
                             </button>
                             <button
                                 onClick={() => batchUpdateOrders({ status: 'preparando' }, 'Iniciar Produção')}
@@ -1662,7 +1683,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                 className="flex flex-col items-center gap-1.5 px-5 py-3 bg-dark-card hover:bg-amber-500/10 text-amber-500 transition-all active:scale-95 disabled:opacity-40"
                             >
                                 <span className="material-icons-round text-xl">restaurant</span>
-                                <span className="text-[8px] font-black uppercase tracking-widest">Em Produção</span>
+                                <span className="text-[11px] font-black uppercase tracking-widest">Em Produção</span>
                             </button>
                             <button
                                 onClick={() => batchUpdateOrders({ status: 'finalizado', payment_status: 'pago' }, 'Finalizar')}
@@ -1670,7 +1691,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                 className="flex flex-col items-center gap-1.5 px-5 py-3 bg-dark-card hover:bg-primary/10 text-primary transition-all active:scale-95 disabled:opacity-40"
                             >
                                 <span className="material-icons-round text-xl">check_circle</span>
-                                <span className="text-[8px] font-black uppercase tracking-widest">Finalizar</span>
+                                <span className="text-[11px] font-black uppercase tracking-widest">Finalizar</span>
                             </button>
                             <button
                                 onClick={() => batchUpdateOrders({ status: 'cancelado' }, 'Cancelar')}
@@ -1678,7 +1699,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                 className="flex flex-col items-center gap-1.5 px-5 py-3 bg-dark-card hover:bg-rose-500/10 text-rose-500 transition-all active:scale-95 disabled:opacity-40"
                             >
                                 <span className="material-icons-round text-xl">cancel</span>
-                                <span className="text-[8px] font-black uppercase tracking-widest">Cancelar</span>
+                                <span className="text-[11px] font-black uppercase tracking-widest">Cancelar</span>
                             </button>
                         </div>
                     </div>
@@ -1721,7 +1742,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                         <span className="material-icons-round text-sm">print</span>
                                     </button>
                                 )}
-                                <span className={`px-2 py-1 border rounded-md text-[9px] font-black  ${showOrderTrash ? 'bg-rose-500/10 text-rose-500 border-rose-500/20' : 'bg-primary/10 text-primary border-primary/20'}`}>
+                                <span className={`px-2.5 py-1 border rounded-md text-[11px] font-black  ${showOrderTrash ? 'bg-rose-500/10 text-rose-500 border-rose-500/20' : 'bg-primary/10 text-primary border-primary/20'}`}>
                                     #{order.short_id}
                                 </span>
                             </div>
@@ -1731,7 +1752,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                         e.stopPropagation();
                                         updatePaymentStatus(order.id, order.payment_status === 'pago' ? 'pendente' : 'pago');
                                     }}
-                                    className={`px-2 py-1 rounded-md text-[8px] font-black uppercase tracking-widest transition-all active:scale-95 border ${order.payment_status === 'pago' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-rose-500/20 text-rose-500 border-rose-500/40 animate-pulse'
+                                    className={`px-2.5 py-1.5 rounded-md text-[11px] font-black uppercase tracking-wider transition-all active:scale-95 border ${order.payment_status === 'pago' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-rose-500/20 text-rose-500 border-rose-500/40 animate-pulse'
                                         }`}>
                                     {order.payment_status === 'pago' ? 'Pago' : 'Confirmar Pagamento'}
                                 </button>
@@ -1740,20 +1761,20 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
 
                         <div className="space-y-0.5">
                             <h3 className="font-black text-base uppercase tracking-tight truncate leading-tight">{order.client_name}</h3>
-                            <p className="text-[9px] text-white/20 font-bold uppercase tracking-wider">{new Date(order.created_at).toLocaleTimeString('pt-BR')}</p>
+                            <p className="text-[11px] text-white/30 font-bold uppercase tracking-wider">{new Date(order.created_at).toLocaleTimeString('pt-BR')}</p>
                         </div>
 
                         <div className="bg-dark-bg/60 rounded-lg p-4 space-y-2 border border-white/5">
                             {order.order_items?.map((item, idx) => (
                                 <div key={idx} className="space-y-1">
-                                    <div className="flex justify-between text-[11px] font-bold">
-                                        <span className="text-white/60">{item.quantity}x {item.product_name}</span>
-                                        <span className="text-white/40">{formatCurrency(item.price_cents)}</span>
+                                    <div className="flex justify-between text-sm font-bold">
+                                        <span className="text-white/80">{item.quantity}x {item.product_name}</span>
+                                        <span className="text-white/50">{formatCurrency(item.price_cents)}</span>
                                     </div>
                                     {Array.isArray(item.options) && item.options.length > 0 && (
                                         <div className="pl-3 flex flex-col gap-0.5">
                                             {item.options.map((opt: string, optIdx: number) => (
-                                                <span key={optIdx} className="text-[9px] font-black text-primary/80 uppercase tracking-tight">
+                                                <span key={optIdx} className="text-xs font-black text-primary/90 uppercase tracking-tight">
                                                     + {opt}
                                                 </span>
                                             ))}
@@ -1773,18 +1794,18 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                             <div className="flex items-start gap-3">
                                 <span className={`material-icons-round text-sm mt-0.5 ${showOrderTrash ? 'text-white/40' : 'text-primary'}`}>{order.is_pickup ? 'storefront' : 'delivery_dining'}</span>
                                 <div className="space-y-1">
-                                    <p className={`text-[10px] font-black uppercase tracking-widest leading-none ${showOrderTrash ? 'text-white/20' : 'text-primary/40'}`}>Tipo / Endereço</p>
+                                    <p className={`text-xs font-black uppercase tracking-widest leading-none ${showOrderTrash ? 'text-white/20' : 'text-primary/40'}`}>Tipo / Endereço</p>
                                     <p className="text-[11px] font-bold text-white/80 leading-tight">
                                         {order.is_pickup ? 'RETIRADA NO LOCAL' : `${order.delivery_address}`}
                                     </p>
-                                    {!order.is_pickup && <p className="text-[9px] font-black text-white/40 uppercase tracking-widest">{order.neighborhood} {order.zip_code ? `• ${order.zip_code}` : ''}</p>}
+                                    {!order.is_pickup && <p className="text-[11px] font-black text-white/40 uppercase tracking-widest">{order.neighborhood} {order.zip_code ? `• ${order.zip_code}` : ''}</p>}
                                 </div>
                             </div>
 
                             <div className="flex items-center gap-3">
                                 <span className={`material-icons-round text-sm ${showOrderTrash ? 'text-white/40' : 'text-primary'}`}>payments</span>
                                 <div className="space-y-0.5">
-                                    <p className={`text-[10px] font-black uppercase tracking-widest leading-none ${showOrderTrash ? 'text-white/20' : 'text-primary/40'}`}>Pagamento</p>
+                                    <p className={`text-xs font-black uppercase tracking-widest leading-none ${showOrderTrash ? 'text-white/20' : 'text-primary/40'}`}>Pagamento</p>
                                     <p className="text-[11px] font-black text-white/80 uppercase">{order.payment_method}</p>
                                 </div>
                             </div>
@@ -1793,8 +1814,8 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                 <div className="flex items-start gap-3 bg-dark-bg/40 p-3 rounded-lg border border-white/5">
                                     <span className="material-icons-round text-rose-500 text-sm mt-0.5">assignment</span>
                                     <div className="space-y-1">
-                                        <p className="text-[10px] font-black uppercase text-rose-500/40 tracking-widest leading-none">Observação</p>
-                                        <p className="text-[10px] font-medium text-white/60  leading-snug">{order.observation}</p>
+                                        <p className="text-xs font-black uppercase text-rose-500/40 tracking-widest leading-none">Observação</p>
+                                        <p className="text-xs font-medium text-white/60  leading-snug">{order.observation}</p>
                                     </div>
                                 </div>
                             )}
@@ -1804,9 +1825,9 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                             {!showOrderTrash && order.status === 'pendente' && (
                                 <button
                                     onClick={() => updateOrderStatus(order.id, 'preparando')}
-                                    className="w-full bg-amber-500 text-dark-bg py-4 rounded-lg text-[10px] font-black uppercase flex items-center justify-center gap-2 shadow-xl shadow-amber-500/40 active:scale-95 transition-all hover:bg-amber-400"
+                                    className="w-full bg-amber-500 text-dark-bg py-3.5 rounded-lg text-[13px] font-black uppercase flex items-center justify-center gap-2 shadow-xl shadow-amber-500/40 active:scale-95 transition-all hover:bg-amber-400"
                                 >
-                                    <span className="material-icons-round text-sm">restaurant</span> Iniciar Produção
+                                    <span className="material-icons-round text-base">restaurant</span> Iniciar Produção
                                 </button>
                             )}
                             <div className="grid grid-cols-2 gap-3">
@@ -1814,30 +1835,30 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                     <>
                                         <button
                                             onClick={() => updateOrderStatus(order.id, 'pendente')}
-                                            className="bg-emerald-500/20 text-emerald-500 border border-emerald-500/20 py-4 rounded-lg text-[10px] font-black uppercase flex items-center justify-center gap-2 hover:bg-emerald-500/30 transition-all active:scale-95"
+                                            className="bg-emerald-500/20 text-emerald-500 border border-emerald-500/20 py-3.5 rounded-lg text-[13px] font-black uppercase flex items-center justify-center gap-2 hover:bg-emerald-500/30 transition-all active:scale-95"
                                         >
-                                            <span className="material-icons-round text-sm">restore_from_trash</span> Restaurar
+                                            <span className="material-icons-round text-base">restore_from_trash</span> Restaurar
                                         </button>
                                         <button
                                             onClick={() => deleteOrderPermanently(order.id)}
-                                            className="bg-rose-500/20 text-rose-500 border border-rose-500/20 py-4 rounded-lg text-[10px] font-black uppercase flex items-center justify-center gap-2 hover:bg-rose-500/30 transition-all active:scale-95"
+                                            className="bg-rose-500/20 text-rose-500 border border-rose-500/20 py-3.5 rounded-lg text-[13px] font-black uppercase flex items-center justify-center gap-2 hover:bg-rose-500/30 transition-all active:scale-95"
                                         >
-                                            <span className="material-icons-round text-sm">delete_forever</span> Excluir
+                                            <span className="material-icons-round text-base">delete_forever</span> Excluir
                                         </button>
                                     </>
                                 ) : (
                                     <>
                                         <button
                                             onClick={() => updateOrderStatus(order.id, 'cancelado')}
-                                            className="bg-white/5 text-rose-500/50 border border-white/10 py-4 rounded-lg text-[10px] font-black uppercase flex items-center justify-center gap-2 hover:bg-rose-500/10 hover:text-rose-500 transition-all active:scale-95"
+                                            className="bg-white/5 text-rose-500/60 border border-white/10 py-3.5 rounded-lg text-[13px] font-black uppercase flex items-center justify-center gap-2 hover:bg-rose-500/10 hover:text-rose-500 transition-all active:scale-95"
                                         >
-                                            <span className="material-icons-round text-sm">cancel</span> Cancelar
+                                            <span className="material-icons-round text-base">cancel</span> Cancelar
                                         </button>
                                         <button
                                             onClick={() => updateOrderStatus(order.id, 'finalizado')}
-                                            className="bg-primary text-dark-bg py-4 rounded-lg text-[10px] font-black uppercase flex items-center justify-center gap-2 shadow-xl shadow-primary/20 active:scale-95 transition-all"
+                                            className="bg-primary text-dark-bg py-3.5 rounded-lg text-[13px] font-black uppercase flex items-center justify-center gap-2 shadow-xl shadow-primary/20 active:scale-95 transition-all"
                                         >
-                                            <span className="material-icons-round text-sm">check_circle</span> Concluir
+                                            <span className="material-icons-round text-base">check_circle</span> Concluir
                                         </button>
                                     </>
                                 )}
@@ -1872,7 +1893,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                             <button
                                 key={range}
                                 onClick={() => setTimeRange(range as any)}
-                                className={`px-2 py-1 text-[8px] font-black uppercase rounded-md transition-all ${timeRange === range ? 'bg-primary text-dark-bg' : 'text-white/40 hover:text-white'
+                                className={`px-2 py-1 text-[11px] font-black uppercase rounded-md transition-all ${timeRange === range ? 'bg-primary text-dark-bg' : 'text-white/40 hover:text-white'
                                     }`}
                             >
                                 {range === 'all' ? 'Tudo' : `${range}D`}
@@ -1890,7 +1911,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                     ].map((metric, i) => (
                         <div key={i} className="bg-dark-card border border-white/5 p-4 rounded-xl flex flex-col gap-0.5 premium-shadow relative overflow-hidden group">
                             <div className="absolute top-0 left-0 w-1 h-full bg-primary/20 group-hover:bg-primary transition-colors"></div>
-                            <span className="text-[7px] font-black uppercase text-white/20 tracking-[0.2em] leading-tight mb-1">{metric.label}</span>
+                            <span className="text-[11px] font-black uppercase text-white/20 tracking-[0.2em] leading-tight mb-1">{metric.label}</span>
                             <h4 className={`text-sm font-black tracking-tighter leading-none ${metric.color} truncate`}>{metric.value}</h4>
                         </div>
                     ))}
@@ -1908,11 +1929,11 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                             <table className="w-full text-left border-collapse">
                                 <thead>
                                     <tr className="bg-white/5">
-                                        <th className="px-4 py-3 text-[10px] font-black uppercase text-white/30 tracking-widest whitespace-nowrap">Data / Hora</th>
-                                        <th className="px-4 py-3 text-[10px] font-black uppercase text-white/30 tracking-widest whitespace-nowrap">Cliente</th>
-                                        <th className="px-4 py-3 text-[10px] font-black uppercase text-white/30 tracking-widest text-right whitespace-nowrap">Total</th>
-                                        <th className="px-4 py-3 text-[10px] font-black uppercase text-white/30 tracking-widest text-center whitespace-nowrap">Status</th>
-                                        <th className="px-4 py-3 text-[10px] font-black uppercase text-white/30 tracking-widest text-center whitespace-nowrap">Pagamento</th>
+                                        <th className="px-4 py-3 text-xs font-black uppercase text-white/30 tracking-widest whitespace-nowrap">Data / Hora</th>
+                                        <th className="px-4 py-3 text-xs font-black uppercase text-white/30 tracking-widest whitespace-nowrap">Cliente</th>
+                                        <th className="px-4 py-3 text-xs font-black uppercase text-white/30 tracking-widest text-right whitespace-nowrap">Total</th>
+                                        <th className="px-4 py-3 text-xs font-black uppercase text-white/30 tracking-widest text-center whitespace-nowrap">Status</th>
+                                        <th className="px-4 py-3 text-xs font-black uppercase text-white/30 tracking-widest text-center whitespace-nowrap">Pagamento</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-white/5">
@@ -1925,7 +1946,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                             <td className="px-4 py-3 whitespace-nowrap">
                                                 <div className="flex flex-col">
                                                     <span className="text-xs font-black text-white/80">{new Date(order.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}</span>
-                                                    <span className="text-[10px] font-bold text-white/20 group-hover:text-primary transition-colors uppercase">{new Date(order.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
+                                                    <span className="text-xs font-bold text-white/20 group-hover:text-primary transition-colors uppercase">{new Date(order.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
                                                 </div>
                                             </td>
                                             <td className="px-4 py-3 whitespace-nowrap">
@@ -1935,7 +1956,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                                 <span className="text-xs font-black text-primary ">{formatCurrency(order.total_cents)}</span>
                                             </td>
                                             <td className="px-4 py-3 text-center whitespace-nowrap">
-                                                <span className={`text-[8px] font-black uppercase px-2 py-1 rounded-lg border ${order.status === 'finalizado' ? 'bg-emerald-500/5 text-emerald-500 border-emerald-500/20' :
+                                                <span className={`text-[11px] font-black uppercase px-2 py-1 rounded-lg border ${order.status === 'finalizado' ? 'bg-emerald-500/5 text-emerald-500 border-emerald-500/20' :
                                                     order.status === 'cancelado' ? 'bg-rose-500/5 text-rose-500 border-rose-500/20' :
                                                         'bg-primary/5 text-primary border-primary/20'
                                                     }`}>
@@ -1963,7 +1984,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
             <div className="flex flex-col mb-2">
                 <div className="space-y-0.5">
                     <h2 className="text-xl font-black  tracking-tighter uppercase">Monitor Cozinha</h2>
-                    <p className="text-[9px] text-white/30 font-black uppercase tracking-widest">Acompanhamento de produção</p>
+                    <p className="text-[11px] text-white/30 font-black uppercase tracking-widest">Acompanhamento de produção</p>
                 </div>
             </div>
 
@@ -1980,11 +2001,11 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                     status === 'preparando' ? 'bg-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.8)]' :
                                         'bg-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.8)]'
                                     }`}></div>
-                                <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-white/70">
+                                <h3 className="text-xs font-black uppercase tracking-[0.2em] text-white/70">
                                     {status === 'pendente' ? 'Aguardando' : status === 'preparando' ? 'Produção' : 'Pronto'}
                                 </h3>
                             </div>
-                            <span className="text-[9px] font-black bg-white/5 px-3 py-1.5 rounded-full border border-white/5 shadow-inner">
+                            <span className="text-[11px] font-black bg-white/5 px-3 py-1.5 rounded-full border border-white/5 shadow-inner">
                                 {orders.filter(o => o.status === status).length}
                             </span>
                         </div>
@@ -1997,41 +2018,41 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                     className="bg-dark-card border border-white/10 rounded-lg p-2 space-y-2 hover:border-primary/30 transition-all group animate-in zoom-in-95 premium-shadow cursor-pointer active:scale-[0.98]"
                                 >
                                     <div className="flex justify-between items-start">
-                                        <div className="flex gap-1.5">
-                                            <div className="bg-primary/10 text-primary px-2 py-0.5 rounded-lg text-[8px] font-black  border border-primary/20">#{order.short_id}</div>
+                                        <div className="flex gap-1.5 items-center">
+                                            <div className="bg-primary/10 text-primary px-2 py-1 rounded-lg text-[11px] font-black  border border-primary/20">#{order.short_id}</div>
                                             <button
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     handlePrintOrder(order);
                                                 }}
-                                                className="w-5 h-5 bg-white/5 text-white/40 border border-white/10 rounded flex items-center justify-center hover:bg-primary/20 hover:text-primary transition-all active:scale-90"
+                                                className="w-7 h-7 bg-white/5 text-white/50 border border-white/10 rounded flex items-center justify-center hover:bg-primary/20 hover:text-primary transition-all active:scale-90"
                                                 title="Imprimir Pedido"
                                             >
-                                                <span className="material-icons-round text-[10px]">print</span>
+                                                <span className="material-icons-round text-sm">print</span>
                                             </button>
                                             <button
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     updatePaymentStatus(order.id, order.payment_status === 'pago' ? 'pendente' : 'pago');
                                                 }}
-                                                className={`px-1.5 py-0.5 rounded-md text-[7px] font-black uppercase tracking-widest transition-all active:scale-95 border ${order.payment_status === 'pago' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-rose-500/20 text-rose-500 border-rose-500/40 animate-pulse'}`}
+                                                className={`px-2.5 py-1 rounded-md text-[11px] font-black uppercase tracking-wider transition-all active:scale-95 border ${order.payment_status === 'pago' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-rose-500/20 text-rose-500 border-rose-500/40 animate-pulse'}`}
                                             >
                                                 {order.payment_status === 'pago' ? 'PAGO' : 'PAGAR'}
                                             </button>
                                         </div>
-                                        <span className="text-[8px] text-white/20 font-black uppercase tracking-wider">{new Date(order.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
+                                        <span className="text-[11px] text-white/30 font-black uppercase tracking-wider">{new Date(order.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
                                     </div>
-                                    <div className="space-y-1">
+                                    <div className="space-y-1.5">
                                         {order.order_items?.map((item, idx) => (
-                                            <div key={idx} className="bg-white/5 p-1.5 rounded-md border border-white/5 space-y-1">
+                                            <div key={idx} className="bg-white/5 p-2 rounded-md border border-white/5 space-y-1">
                                                 <div className="flex gap-2 text-xs font-bold items-center">
-                                                    <span className="text-dark-bg bg-primary w-4 h-4 shrink-0 rounded-md flex items-center justify-center text-[7px] font-black shadow-lg shadow-primary/20">{item.quantity}</span>
-                                                    <span className="text-white/80 flex-1 leading-tight text-[9px]">{item.product_name}</span>
+                                                    <span className="text-dark-bg bg-primary w-6 h-6 shrink-0 rounded-md flex items-center justify-center text-xs font-black shadow-lg shadow-primary/20">{item.quantity}</span>
+                                                    <span className="text-white/90 flex-1 leading-tight text-[13px]">{item.product_name}</span>
                                                 </div>
                                                 {Array.isArray(item.options) && item.options.length > 0 && (
-                                                    <div className="pl-6 flex flex-col gap-0.5">
+                                                    <div className="pl-8 flex flex-col gap-0.5">
                                                         {item.options.map((opt: string, optIdx: number) => (
-                                                            <span key={optIdx} className="text-[8px] font-black text-primary uppercase leading-tight">
+                                                            <span key={optIdx} className="text-xs font-black text-primary uppercase leading-tight">
                                                                 + {opt}
                                                             </span>
                                                         ))}
@@ -2045,7 +2066,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                             const nextStatus = status === 'pendente' ? 'preparando' : status === 'preparando' ? 'pronto' : 'finalizado';
                                             updateOrderStatus(order.id, nextStatus as Order['status']);
                                         }}
-                                        className="w-full bg-primary text-dark-bg py-2 rounded-md text-[8px] font-black uppercase tracking-[0.2em] shadow-2xl shadow-primary/20 active:scale-95 transition-all flex items-center justify-center gap-1.5 group-hover:scale-[1.02]"
+                                        className="w-full bg-primary text-dark-bg py-2.5 rounded-md text-xs font-black uppercase tracking-[0.16em] shadow-2xl shadow-primary/20 active:scale-95 transition-all flex items-center justify-center gap-1.5 group-hover:scale-[1.02]"
                                     >
                                         <span className="material-icons-round text-sm">{status === 'pronto' ? 'thumb_up' : 'play_arrow'}</span>
                                         {status === 'pendente' ? 'Começar' : status === 'preparando' ? 'Finalizar' : 'Entregar'}
@@ -2055,7 +2076,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                             {orders.filter(o => o.status === status).length === 0 && (
                                 <div className="text-center py-12 opacity-5 space-y-2">
                                     <span className="material-icons-round text-5xl">hourglass_empty</span>
-                                    <p className="text-[9px] font-black uppercase tracking-[0.4em]">Limpo</p>
+                                    <p className="text-[11px] font-black uppercase tracking-[0.4em]">Limpo</p>
                                 </div>
                             )}
                         </div>
@@ -2070,7 +2091,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
                 <div className="space-y-0.5">
                     <h2 className="text-xl font-black  tracking-tighter uppercase leading-none">Gestão de Itens</h2>
-                    <p className="text-[9px] text-white/20 font-black uppercase tracking-widest leading-none">Controle total do cardápio</p>
+                    <p className="text-[11px] text-white/20 font-black uppercase tracking-widest leading-none">Controle total do cardápio</p>
                 </div>
 
                 {/* Search Bar */}
@@ -2099,13 +2120,13 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                 <div className="flex gap-4">
                     <button
                         onClick={() => setMenuSubTab('products')}
-                        className={`px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all ${menuSubTab === 'products' ? 'bg-primary text-dark-bg' : 'bg-white/5 text-white/40 border border-white/5'}`}
+                        className={`px-6 py-2 rounded-full text-xs font-black uppercase tracking-widest transition-all ${menuSubTab === 'products' ? 'bg-primary text-dark-bg' : 'bg-white/5 text-white/40 border border-white/5'}`}
                     >
                         Produtos ({products.length} itens)
                     </button>
                     <button
                         onClick={() => setMenuSubTab('addons')}
-                        className={`px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all ${menuSubTab === 'addons' ? 'bg-primary text-dark-bg' : 'bg-white/5 text-white/40 border border-white/5'}`}
+                        className={`px-6 py-2 rounded-full text-xs font-black uppercase tracking-widest transition-all ${menuSubTab === 'addons' ? 'bg-primary text-dark-bg' : 'bg-white/5 text-white/40 border border-white/5'}`}
                     >
                         Adicionais ({addons?.length || 0} itens)
                     </button>
@@ -2129,10 +2150,10 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                     return (
                         <section key={cat.id} className="space-y-4">
                             <div className="flex items-center gap-3 ml-1">
-                                <h2 className="text-[9px] font-black text-white/40 uppercase tracking-[0.4em]">{cat.name}</h2>
+                                <h2 className="text-[11px] font-black text-white/40 uppercase tracking-[0.4em]">{cat.name}</h2>
                                 <div className="h-px flex-1 bg-gradient-to-r from-white/10 to-transparent"></div>
                                 <div className="flex items-center gap-2">
-                                    <span className="text-[8px] font-black text-white/10 uppercase tracking-widest">{catProducts.length} itens</span>
+                                    <span className="text-[11px] font-black text-white/10 uppercase tracking-widest">{catProducts.length} itens</span>
                                     <button
                                         onClick={(e) => {
                                             e.stopPropagation();
@@ -2224,7 +2245,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                     is_active: true
                                 });
                             }}
-                            className="bg-emerald-500 py-2.5 px-6 rounded-xl font-black text-dark-bg text-[10px] uppercase shadow-lg shadow-emerald-500/20 active:scale-95 transition-all flex items-center gap-2 hover:bg-white"
+                            className="bg-emerald-500 py-2.5 px-6 rounded-xl font-black text-dark-bg text-xs uppercase shadow-lg shadow-emerald-500/20 active:scale-95 transition-all flex items-center gap-2 hover:bg-white"
                         >
                             <span className="material-icons-round text-base">add</span>
                             Novo Adicional
@@ -2285,7 +2306,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                     <h2 className="text-xl font-black  tracking-tighter uppercase leading-none">
                         {showLogisticaTrash ? 'Lixeira de Logística' : 'Logística de Entrega'}
                     </h2>
-                    <p className="text-[9px] text-primary/60 font-black uppercase tracking-widest leading-none">
+                    <p className="text-[11px] text-primary/60 font-black uppercase tracking-widest leading-none">
                         {showLogisticaTrash ? 'Recupere regiões ocultas' : 'Gestão de bairros e taxas automáticas'}
                     </p>
                 </div>
@@ -2300,7 +2321,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                 value={newNeighborhood}
                                 onChange={(e) => setNewNeighborhood(e.target.value)}
                                 placeholder="Bairro / Região (Ex: Jaconé)"
-                                className="w-full bg-dark-bg border border-white/5 h-10 rounded-lg px-4 text-[11px] font-bold focus:ring-1 focus:ring-primary outline-none"
+                                className="w-full bg-dark-bg border border-white/5 h-10 rounded-lg px-4 text-sm font-bold focus:ring-1 focus:ring-primary outline-none"
                             />
                         </div>
                         <div className="flex gap-2">
@@ -2310,13 +2331,13 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                     value={newFee}
                                     onChange={(e) => setNewFee(formatCurrency(e.target.value))}
                                     placeholder="R$ 0,00"
-                                    className="w-full bg-dark-bg border border-white/5 h-10 rounded-lg px-4 text-[11px] font-bold focus:ring-1 focus:ring-primary outline-none text-primary font-black"
+                                    className="w-full bg-dark-bg border border-white/5 h-10 rounded-lg px-4 text-sm font-bold focus:ring-1 focus:ring-primary outline-none text-primary font-black"
                                 />
                             </div>
                             <button
                                 onClick={handleAddDeliveryFee}
                                 disabled={loading}
-                                className="flex-1 sm:flex-none sm:px-6 bg-primary h-10 rounded-lg text-dark-bg font-black uppercase tracking-tight text-[10px] shadow-lg active:scale-95 transition-all hover:bg-white disabled:opacity-50 whitespace-nowrap"
+                                className="flex-1 sm:flex-none sm:px-6 bg-primary h-10 rounded-lg text-dark-bg font-black uppercase tracking-tight text-xs shadow-lg active:scale-95 transition-all hover:bg-white disabled:opacity-50 whitespace-nowrap"
                             >
                                 {loading ? '...' : 'Adicionar'}
                             </button>
@@ -2327,11 +2348,11 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
 
             <div className="space-y-4 pb-20">
                 <div className="flex items-center gap-2 ml-1">
-                    <h2 className="text-[8px] font-black text-white/40 uppercase tracking-[0.3em]">
+                    <h2 className="text-[11px] font-black text-white/40 uppercase tracking-[0.3em]">
                         {showLogisticaTrash ? 'Taxas Ocultas' : 'Regiões Atendidas'}
                     </h2>
                     <div className="h-px flex-1 bg-gradient-to-r from-white/10 to-transparent"></div>
-                    <span className="text-[7px] font-black text-white/10 uppercase tracking-widest">
+                    <span className="text-[11px] font-black text-white/10 uppercase tracking-widest">
                         {(deliveryFees || []).filter(f => showLogisticaTrash ? !f.is_active : f.is_active).length} áreas
                     </span>
                 </div>
@@ -2352,7 +2373,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                 </div>
                                 <div className="flex-1 min-w-0 pr-2">
                                     <h4 className="font-black text-[11px] uppercase tracking-tight leading-none mb-0.5 truncate">{fee.neighborhood}</h4>
-                                    <p className="text-primary font-black text-[10px] tracking-tighter">
+                                    <p className="text-primary font-black text-xs tracking-tighter">
                                         {(fee.fee_cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                                     </p>
                                 </div>
@@ -2440,7 +2461,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                 <div className="flex items-center gap-4">
                     <div className="space-y-0.5">
                         <h1 className="text-[1rem] font-black uppercase tracking-tighter leading-none">OE Administração</h1>
-                        <p className="text-[7px] text-primary/40 font-black uppercase tracking-[0.4em]">Painel de Controle</p>
+                        <p className="text-[11px] text-primary/40 font-black uppercase tracking-[0.4em]">Painel de Controle</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-3">
@@ -2452,11 +2473,11 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                     </button>
                     {activeSession && (
                         <div className="flex flex-col items-end">
-                            <div className="flex items-center gap-1 text-[8px] font-black text-primary uppercase tracking-tighter">
+                            <div className="flex items-center gap-1 text-[11px] font-black text-primary uppercase tracking-tighter">
                                 <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
                                 {activeSession.deviceName}
                             </div>
-                            <span className="text-[7px] text-white/30 font-bold uppercase tracking-widest leading-none">
+                            <span className="text-[11px] text-white/30 font-bold uppercase tracking-widest leading-none">
                                 {getFormattedOnlineTime()} online
                             </span>
                         </div>
@@ -2483,21 +2504,21 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                 {activeTab === 'cardapio' && 'Gestão de Cardápio'}
                                 {activeTab === 'logistica' && 'Logística de Entrega'}
                             </h2>
-                            <p className="text-[10px] text-white/40 font-bold uppercase tracking-[0.2em]">Painel de Controle de {activeTab === 'pdv' ? 'Vendas' : activeTab}</p>
+                            <p className="text-xs text-white/40 font-bold uppercase tracking-[0.2em]">Painel de Controle de {activeTab === 'pdv' ? 'Vendas' : activeTab}</p>
                         </div>
 
                         {activeSession && (
                             <div className="flex items-center gap-4 bg-dark-card/40 border border-white/5 px-6 py-3 rounded-2xl premium-shadow backdrop-blur-3xl group transition-all hover:border-primary/20">
                                 <div className="flex flex-col items-end text-right">
-                                    <h4 className="text-[10px] font-black text-white uppercase tracking-tighter leading-none mb-1 group-hover:text-primary transition-colors">Dispositivo Online</h4>
+                                    <h4 className="text-xs font-black text-white uppercase tracking-tighter leading-none mb-1 group-hover:text-primary transition-colors">Dispositivo Online</h4>
                                     <div className="flex items-center gap-2">
-                                        <p className="text-[9px] text-white/40 font-bold uppercase group-hover:text-white/60 transition-colors">
+                                        <p className="text-[11px] text-white/40 font-bold uppercase group-hover:text-white/60 transition-colors">
                                             {activeSession.deviceName}
                                         </p>
                                         <div className="w-px h-2 bg-white/10 shrink-0"></div>
                                         <div className="flex items-center gap-1.5">
                                             <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.5)]"></span>
-                                            <span className="text-[9px] text-emerald-500 font-black uppercase tracking-widest">{getFormattedOnlineTime()}</span>
+                                            <span className="text-[11px] text-emerald-500 font-black uppercase tracking-widest">{getFormattedOnlineTime()}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -2538,7 +2559,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                         <div className="p-8 pb-4 flex items-center justify-between">
                             <div className="space-y-0.5">
                                 <h3 className="text-[1.4rem] font-black uppercase tracking-tighter  leading-none">Detalhes do Pedido</h3>
-                                <p className="text-[9px] text-primary font-black uppercase tracking-widest ml-1">#{selectedOrder.short_id} • {selectedOrder.status}</p>
+                                <p className="text-[11px] text-primary font-black uppercase tracking-widest ml-1">#{selectedOrder.short_id} • {selectedOrder.status}</p>
                             </div>
                             <button onClick={() => setSelectedOrder(null)} className="w-10 h-10 aspect-square shrink-0 rounded-full bg-white/5 flex items-center justify-center text-white/30 hover:text-rose-500 transition-colors active:scale-95">
                                 <span className="material-icons-round text-lg">close</span>
@@ -2555,29 +2576,29 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                         <div className="p-6 pt-5 space-y-5 overflow-y-auto no-scrollbar flex-1">
                             <div className="bg-dark-bg/60 rounded-lg p-5 space-y-4 border border-white/5">
                                 <div className="space-y-0.5">
-                                    <p className="text-[9px] font-black uppercase text-white/20 tracking-widest">Cliente</p>
+                                    <p className="text-[11px] font-black uppercase text-white/20 tracking-widest">Cliente</p>
                                     <h4 className="text-[1.2rem] font-black uppercase  text-primary">{selectedOrder.client_name}</h4>
-                                    <p className="text-[10px] font-bold text-white/40">{selectedOrder.client_phone}</p>
+                                    <p className="text-xs font-bold text-white/40">{selectedOrder.client_phone}</p>
                                 </div>
 
                                 <div className="h-px bg-white/5"></div>
 
                                 <div className="space-y-3">
-                                    <p className="text-[9px] font-black uppercase text-white/20 tracking-widest">Itens do Pedido</p>
+                                    <p className="text-[11px] font-black uppercase text-white/20 tracking-widest">Itens do Pedido</p>
                                     <div className="space-y-2">
                                         {selectedOrder.order_items?.map((item, idx) => (
                                             <div key={idx} className="bg-white/5 p-3 rounded-lg border border-white/5 space-y-1.5">
                                                 <div className="flex justify-between items-center">
                                                     <div className="flex items-center gap-3">
-                                                        <span className="w-6 h-6 shrink-0 bg-primary rounded-lg flex items-center justify-center text-dark-bg font-black text-[9px]">{item.quantity}x</span>
-                                                        <span className="text-[11px] font-bold text-white/80">{item.product_name}</span>
+                                                        <span className="w-7 h-7 shrink-0 bg-primary rounded-lg flex items-center justify-center text-dark-bg font-black text-xs">{item.quantity}x</span>
+                                                        <span className="text-sm font-bold text-white/90">{item.product_name}</span>
                                                     </div>
-                                                    <span className="text-[11px] font-black text-white/40 ">{formatCurrency(item.price_cents)}</span>
+                                                    <span className="text-sm font-black text-white/50 ">{formatCurrency(item.price_cents)}</span>
                                                 </div>
                                                 {Array.isArray(item.options) && item.options.length > 0 && (
-                                                    <div className="pl-9 flex flex-col gap-0.5">
+                                                    <div className="pl-10 flex flex-col gap-0.5">
                                                         {item.options.map((opt: string, optIdx: number) => (
-                                                            <span key={optIdx} className="text-[9px] font-black text-primary/90 uppercase tracking-tight">
+                                                            <span key={optIdx} className="text-xs font-black text-primary/90 uppercase tracking-tight">
                                                                 + {opt}
                                                             </span>
                                                         ))}
@@ -2592,14 +2613,14 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
 
                                 <div className="flex justify-between items-center">
                                     <div className="space-y-0.5">
-                                        <p className="text-[9px] font-black uppercase text-white/20 tracking-widest">Total</p>
+                                        <p className="text-[11px] font-black uppercase text-white/20 tracking-widest">Total</p>
                                         <p className="text-[1.5rem] font-black  text-primary">{formatCurrency(selectedOrder.total_cents)}</p>
                                     </div>
                                     <div className="text-right">
-                                        <p className="text-[9px] font-black uppercase text-white/20 tracking-widest mb-1">Pagamento</p>
+                                        <p className="text-[11px] font-black uppercase text-white/20 tracking-widest mb-1">Pagamento</p>
                                         <button
                                             onClick={() => updatePaymentStatus(selectedOrder.id, selectedOrder.payment_status === 'pago' ? 'pendente' : 'pago')}
-                                            className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest border transition-all active:scale-95 ${selectedOrder.payment_status === 'pago' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-rose-500/20 text-rose-500 border-rose-500/40 animate-pulse'}`}>
+                                            className={`px-3 py-1 rounded-lg text-[11px] font-black uppercase tracking-widest border transition-all active:scale-95 ${selectedOrder.payment_status === 'pago' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-rose-500/20 text-rose-500 border-rose-500/40 animate-pulse'}`}>
                                             {selectedOrder.payment_status === 'pago' ? 'Pago' : 'Confirmar Pagamento'}
                                         </button>
                                     </div>
@@ -2611,18 +2632,18 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                     <div className="bg-white/5 p-4 rounded-lg border border-white/5 space-y-1.5">
                                         <div className="flex items-center gap-2 text-primary">
                                             <span className="material-icons-round text-sm">delivery_dining</span>
-                                            <p className="text-[9px] font-black uppercase tracking-widest">Entrega</p>
+                                            <p className="text-[11px] font-black uppercase tracking-widest">Entrega</p>
                                         </div>
-                                        <p className="text-[10px] font-bold text-white/70 leading-tight">{selectedOrder.is_pickup ? 'Retirada no Local' : selectedOrder.delivery_address}</p>
-                                        {!selectedOrder.is_pickup && <p className="text-[9px] font-black text-white/20 uppercase tracking-widest">{selectedOrder.neighborhood}</p>}
+                                        <p className="text-xs font-bold text-white/70 leading-tight">{selectedOrder.is_pickup ? 'Retirada no Local' : selectedOrder.delivery_address}</p>
+                                        {!selectedOrder.is_pickup && <p className="text-[11px] font-black text-white/20 uppercase tracking-widest">{selectedOrder.neighborhood}</p>}
                                     </div>
                                     <div className="bg-white/5 p-4 rounded-lg border border-white/5 space-y-1.5">
                                         <div className="flex items-center gap-2 text-primary">
                                             <span className="material-icons-round text-sm">schedule</span>
-                                            <p className="text-[9px] font-black uppercase tracking-widest">Horário</p>
+                                            <p className="text-[11px] font-black uppercase tracking-widest">Horário</p>
                                         </div>
-                                        <p className="text-[10px] font-bold text-white/70">{new Date(selectedOrder.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}</p>
-                                        <p className="text-[9px] font-black text-white/20 uppercase tracking-widest">{new Date(selectedOrder.created_at).toLocaleTimeString('pt-BR')}</p>
+                                        <p className="text-xs font-bold text-white/70">{new Date(selectedOrder.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}</p>
+                                        <p className="text-[11px] font-black text-white/20 uppercase tracking-widest">{new Date(selectedOrder.created_at).toLocaleTimeString('pt-BR')}</p>
                                     </div>
                                 </div>
 
@@ -2630,9 +2651,9 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                     <div className="bg-rose-500/5 p-4 rounded-lg border border-rose-500/10 space-y-1">
                                         <div className="flex items-center gap-2 text-rose-500">
                                             <span className="material-icons-round text-sm">assignment</span>
-                                            <p className="text-[9px] font-black uppercase tracking-widest">Observações</p>
+                                            <p className="text-[11px] font-black uppercase tracking-widest">Observações</p>
                                         </div>
-                                        <p className="text-[10px] font-medium text-white/50  leading-snug">{selectedOrder.observation}</p>
+                                        <p className="text-xs font-medium text-white/50  leading-snug">{selectedOrder.observation}</p>
                                     </div>
                                 )}
                             </div>
@@ -2645,7 +2666,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                         updateOrderStatus(selectedOrder.id, 'preparando');
                                         setSelectedOrder(null);
                                     }}
-                                    className="w-full bg-amber-500 text-dark-bg py-4 rounded-lg text-[10px] font-black uppercase flex items-center justify-center gap-2 shadow-xl shadow-amber-500/40 active:scale-95 transition-all hover:bg-amber-400"
+                                    className="w-full bg-amber-500 text-dark-bg py-4 rounded-lg text-xs font-black uppercase flex items-center justify-center gap-2 shadow-xl shadow-amber-500/40 active:scale-95 transition-all hover:bg-amber-400"
                                 >
                                     <span className="material-icons-round text-sm">restaurant</span> Iniciar Produção agora
                                 </button>
@@ -2658,7 +2679,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                                 updateOrderStatus(selectedOrder.id, 'pendente');
                                                 setSelectedOrder(null);
                                             }}
-                                            className="bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 py-3.5 rounded-lg text-[9px] font-black uppercase tracking-widest hover:bg-emerald-500 hover:text-dark-bg transition-all active:scale-95 flex items-center justify-center gap-2"
+                                            className="bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 py-3.5 rounded-lg text-[11px] font-black uppercase tracking-widest hover:bg-emerald-500 hover:text-dark-bg transition-all active:scale-95 flex items-center justify-center gap-2"
                                         >
                                             <span className="material-icons-round text-xs">restore</span> Restaurar
                                         </button>
@@ -2667,7 +2688,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                                 deleteOrderPermanently(selectedOrder.id);
                                                 setSelectedOrder(null);
                                             }}
-                                            className="bg-rose-500/10 text-rose-500 border border-rose-500/20 py-3.5 rounded-lg text-[9px] font-black uppercase tracking-widest hover:bg-rose-500 hover:text-white transition-all active:scale-95 flex items-center justify-center gap-2"
+                                            className="bg-rose-500/10 text-rose-500 border border-rose-500/20 py-3.5 rounded-lg text-[11px] font-black uppercase tracking-widest hover:bg-rose-500 hover:text-white transition-all active:scale-95 flex items-center justify-center gap-2"
                                         >
                                             <span className="material-icons-round text-xs">delete_forever</span> Excluir
                                         </button>
@@ -2679,13 +2700,13 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                                 updateOrderStatus(selectedOrder.id, 'cancelado');
                                                 setSelectedOrder(null);
                                             }}
-                                            className="bg-white/5 text-rose-500/50 border border-white/10 py-3.5 rounded-lg text-[9px] font-black uppercase tracking-widest hover:bg-rose-500/10 hover:text-rose-500 transition-all active:scale-95 flex items-center justify-center gap-2"
+                                            className="bg-white/5 text-rose-500/50 border border-white/10 py-3.5 rounded-lg text-[11px] font-black uppercase tracking-widest hover:bg-rose-500/10 hover:text-rose-500 transition-all active:scale-95 flex items-center justify-center gap-2"
                                         >
                                             <span className="material-icons-round text-xs">delete_sweep</span> Lixeira
                                         </button>
                                         <button
                                             onClick={() => setSelectedOrder(null)}
-                                            className="bg-primary text-dark-bg py-3.5 rounded-lg text-[9px] font-black uppercase tracking-widest shadow-xl shadow-primary/20 active:scale-95 transition-all"
+                                            className="bg-primary text-dark-bg py-3.5 rounded-lg text-[11px] font-black uppercase tracking-widest shadow-xl shadow-primary/20 active:scale-95 transition-all"
                                         >
                                             Fechar
                                         </button>
@@ -2707,7 +2728,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                         <div className="p-8 pb-4 flex items-center justify-between">
                             <div className="space-y-0.5">
                                 <h3 className="text-[1.4rem] font-black uppercase tracking-tighter  leading-none">Ajustes Finos</h3>
-                                <p className="text-[9px] text-white/20 font-black uppercase tracking-widest ml-1">Configuração de produto</p>
+                                <p className="text-[11px] text-white/20 font-black uppercase tracking-widest ml-1">Configuração de produto</p>
                             </div>
                             <button onClick={() => setEditingItem(null)} className="w-10 h-10 aspect-square shrink-0 rounded-full bg-white/5 flex items-center justify-center text-white/30 hover:text-rose-500 transition-colors active:scale-95">
                                 <span className="material-icons-round text-lg">close</span>
@@ -2716,7 +2737,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
 
                         <div className="p-6 pt-5 space-y-6 overflow-y-auto no-scrollbar flex-1">
                             <div className="space-y-4">
-                                <label className="text-[9px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Mídia do Produto</label>
+                                <label className="text-[11px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Mídia do Produto</label>
                                 <div className="w-full aspect-video rounded-lg overflow-hidden shadow-2xl border border-white/10 bg-dark-bg relative group">
                                     <img
                                         src={editingItem.image}
@@ -2733,7 +2754,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                     <button
                                         type="button"
                                         onClick={() => fileInputRef.current?.click()}
-                                        className="flex-1 bg-white/5 border border-white/10 h-12 rounded-lg text-white active:scale-95 transition-all flex items-center justify-center gap-2 font-black text-[10px] uppercase tracking-widest hover:bg-white/10 hover:border-primary/20"
+                                        className="flex-1 bg-white/5 border border-white/10 h-12 rounded-lg text-white active:scale-95 transition-all flex items-center justify-center gap-2 font-black text-xs uppercase tracking-widest hover:bg-white/10 hover:border-primary/20"
                                     >
                                         <span className="material-icons-round text-lg text-primary">add_a_photo</span>
                                         Local
@@ -2746,7 +2767,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                                 : prompt("Cole a URL da imagem:", editingItem.image);
                                             if (url) setEditingItem({ ...editingItem, image: url });
                                         }}
-                                        className="flex-1 bg-white/5 border border-white/10 h-12 rounded-lg text-white active:scale-95 transition-all flex items-center justify-center gap-2 font-black text-[10px] uppercase tracking-widest hover:bg-white/10 hover:border-primary/20"
+                                        className="flex-1 bg-white/5 border border-white/10 h-12 rounded-lg text-white active:scale-95 transition-all flex items-center justify-center gap-2 font-black text-xs uppercase tracking-widest hover:bg-white/10 hover:border-primary/20"
                                     >
                                         <span className="material-icons-round text-lg text-primary">link</span>
                                         Link
@@ -2757,7 +2778,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
 
                             <form onSubmit={handleUpdateItem} className="space-y-6 pb-4">
                                 <div className="space-y-2">
-                                    <label className="text-[9px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Segmentação</label>
+                                    <label className="text-sm font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Segmentação</label>
                                     <div className="relative">
                                         <select
                                             value={editingItem.category_id}
@@ -2774,7 +2795,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="space-y-2">
-                                        <label className="text-[9px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Identificação</label>
+                                        <label className="text-[11px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Identificação</label>
                                         <input
                                             type="text"
                                             value={editingItem.name}
@@ -2783,7 +2804,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                         />
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-[9px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Valor OE</label>
+                                        <label className="text-[11px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Valor OE</label>
                                         <input
                                             type="text"
                                             value={editingItem.displayPrice}
@@ -2794,7 +2815,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-[9px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Descrição Detalhada</label>
+                                    <label className="text-[11px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Descrição Detalhada</label>
                                     <textarea
                                         value={editingItem.description}
                                         onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
@@ -2804,7 +2825,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                 </div>
 
                                 <div className="space-y-4">
-                                    <label className="text-[9px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Status e Selos</label>
+                                    <label className="text-[11px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Status e Selos</label>
                                     <div className="grid grid-cols-2 gap-3">
                                         <button
                                             type="button"
@@ -2815,7 +2836,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                                 }`}
                                         >
                                             <span className="material-icons-round text-lg">{editingItem.isBestSeller ? 'star' : 'star_outline'}</span>
-                                            <span className="text-[10px] uppercase font-black tracking-widest">Mais Vendido</span>
+                                            <span className="text-xs uppercase font-black tracking-widest">Mais Vendido</span>
                                         </button>
                                         <button
                                             type="button"
@@ -2826,7 +2847,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                                 }`}
                                         >
                                             <span className="material-icons-round text-lg">{editingItem.isPopular ? 'trending_up' : 'trending_flat'}</span>
-                                            <span className="text-[10px] uppercase font-black tracking-widest">Popular</span>
+                                            <span className="text-xs uppercase font-black tracking-widest">Popular</span>
                                         </button>
                                     </div>
                                 </div>
@@ -2856,7 +2877,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                             <div className="p-8 pb-4 flex items-center justify-between">
                                 <div className="space-y-0.5">
                                     <h3 className="text-lg font-black uppercase tracking-tighter  leading-none text-primary">Ajustar Região</h3>
-                                    <p className="text-[9px] text-white/20 font-black uppercase tracking-widest ml-1">Configuração de logística</p>
+                                    <p className="text-[11px] text-white/20 font-black uppercase tracking-widest ml-1">Configuração de logística</p>
                                 </div>
                                 <button onClick={() => setEditingFee(null)} className="w-10 h-10 aspect-square shrink-0 rounded-full bg-white/5 flex items-center justify-center text-white/30 hover:text-rose-500 transition-colors active:scale-95">
                                     <span className="material-icons-round text-lg">close</span>
@@ -2865,7 +2886,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
 
                             <div className="p-6 space-y-6">
                                 <div className="space-y-2">
-                                    <label className="text-[9px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Nome da Região</label>
+                                    <label className="text-[11px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Nome da Região</label>
                                     <input
                                         type="text"
                                         value={editingFee.neighborhood}
@@ -2874,7 +2895,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-[9px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Valor da Taxa</label>
+                                    <label className="text-[11px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Valor da Taxa</label>
                                     <input
                                         type="text"
                                         value={editingFee.displayFee}
@@ -2912,7 +2933,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                             <div className="p-8 pb-4 flex items-center justify-between">
                                 <div className="space-y-0.5">
                                     <h3 className="text-lg font-black uppercase tracking-tighter leading-none text-primary">Editar Adicional</h3>
-                                    <p className="text-[9px] text-white/20 font-black uppercase tracking-widest ml-1">Ajuste de preço e nome</p>
+                                    <p className="text-[11px] text-white/20 font-black uppercase tracking-widest ml-1">Ajuste de preço e nome</p>
                                 </div>
                                 <button onClick={() => setEditingAddon(null)} className="w-10 h-10 aspect-square shrink-0 rounded-full bg-white/5 flex items-center justify-center text-white/30 hover:text-rose-500 transition-colors active:scale-95">
                                     <span className="material-icons-round text-lg">close</span>
@@ -2921,7 +2942,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
 
                             <form onSubmit={handleUpdateAddon} className="p-6 space-y-6">
                                 <div className="space-y-2">
-                                    <label className="text-[9px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Nome do Adicional</label>
+                                    <label className="text-[11px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Nome do Adicional</label>
                                     <input
                                         type="text"
                                         value={editingAddon.name}
@@ -2930,7 +2951,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-[9px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Valor do Adicional</label>
+                                    <label className="text-[11px] font-black uppercase text-white/20 ml-2 tracking-[0.3em]">Valor do Adicional</label>
                                     <input
                                         type="text"
                                         value={editingAddon.displayPrice}
@@ -2976,14 +2997,14 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                     <p className="text-sm font-bold text-primary px-2">
                                         {newOrderAlert.client_name}
                                     </p>
-                                    <p className="text-[10px] text-white/30 font-black uppercase tracking-[0.2em]">
+                                    <p className="text-xs text-white/30 font-black uppercase tracking-[0.2em]">
                                         Acaba de realizar uma compra
                                     </p>
                                 </div>
                             </div>
 
                             <div className="w-full bg-white/5 rounded-2xl p-4 border border-white/5">
-                                <p className="text-[10px] text-white/40 font-bold uppercase tracking-widest mb-1">Total do Pedido</p>
+                                <p className="text-xs text-white/40 font-bold uppercase tracking-widest mb-1">Total do Pedido</p>
                                 <p className="text-2xl font-black text-white">
                                     R$ {(newOrderAlert.total_cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                                 </p>

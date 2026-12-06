@@ -145,7 +145,7 @@ const Checkout: React.FC<CheckoutProps> = ({
           <span className="text-xs font-bold">Voltar</span>
         </button>
         <div className="text-center">
-          <span className="text-[10px] text-dark-text-secondary font-black uppercase tracking-widest">Finalização</span>
+          <span className="text-xs text-dark-text-secondary font-black uppercase tracking-widest">Finalização</span>
           <h1 className="text-lg font-bold">Confirme seu Pedido</h1>
         </div>
         <div className="w-10"></div>
@@ -162,7 +162,7 @@ const Checkout: React.FC<CheckoutProps> = ({
           </div>
           <div className="grid grid-cols-1 gap-4">
             <div className="space-y-1.5 group">
-              <label className="text-[10px] font-black uppercase text-dark-text-secondary ml-1 group-focus-within:text-primary transition-colors">Seu Nome</label>
+              <label className="text-xs font-black uppercase text-dark-text-secondary ml-1 group-focus-within:text-primary transition-colors">Seu Nome</label>
               <div className="relative">
                 <input
                   type="text"
@@ -178,7 +178,7 @@ const Checkout: React.FC<CheckoutProps> = ({
               </div>
             </div>
             <div className="space-y-1.5 group">
-              <label className="text-[10px] font-black uppercase text-dark-text-secondary ml-1 group-focus-within:text-primary transition-colors">Seu WhatsApp / Telefone</label>
+              <label className="text-xs font-black uppercase text-dark-text-secondary ml-1 group-focus-within:text-primary transition-colors">Seu WhatsApp / Telefone</label>
               <div className="relative">
                 <input
                   type="text"
@@ -210,7 +210,7 @@ const Checkout: React.FC<CheckoutProps> = ({
                 }`}
             >
               <span className={`material-icons-round ${!scheduledTime ? 'text-primary' : 'text-dark-text-secondary'}`}>delivery_dining</span>
-              <span className={`text-[10px] font-black uppercase tracking-widest ${!scheduledTime ? 'text-primary' : 'text-dark-text-secondary'}`}>Delivery</span>
+              <span className={`text-xs font-black uppercase tracking-widest ${!scheduledTime ? 'text-primary' : 'text-dark-text-secondary'}`}>Delivery</span>
             </button>
             <button
               onClick={onSelectSchedule}
@@ -218,7 +218,7 @@ const Checkout: React.FC<CheckoutProps> = ({
                 }`}
             >
               <span className={`material-icons-round ${scheduledTime ? 'text-primary' : 'text-dark-text-secondary'}`}>storefront</span>
-              <span className={`text-[10px] font-black uppercase tracking-widest ${scheduledTime ? 'text-primary' : 'text-dark-text-secondary'}`}>Retirada</span>
+              <span className={`text-xs font-black uppercase tracking-widest ${scheduledTime ? 'text-primary' : 'text-dark-text-secondary'}`}>Retirada</span>
             </button>
           </div>
 
@@ -250,7 +250,7 @@ const Checkout: React.FC<CheckoutProps> = ({
             </div>
             <div className="space-y-4">
               <div className="space-y-1">
-                <label className="text-[10px] font-black uppercase text-dark-text-secondary ml-1">Bairro</label>
+                <label className="text-xs font-black uppercase text-dark-text-secondary ml-1">Bairro</label>
                 <input
                   type="text"
                   name="neighborhood"
@@ -273,20 +273,20 @@ const Checkout: React.FC<CheckoutProps> = ({
                   ))}
                 </datalist>
                 {formData.neighborhood && !hasPossibleMatch && (
-                  <p className="text-[9px] text-rose-500 font-black uppercase ml-1 tracking-widest animate-pulse">Ops! Ainda não entregamos nesta região.</p>
+                  <p className="text-[11px] text-rose-500 font-black uppercase ml-1 tracking-wider animate-pulse">Ops! Ainda não entregamos nesta região.</p>
                 )}
                 {formData.neighborhood && hasPossibleMatch && !neighborhoodFee && (
                   <div className="flex items-center gap-1.5 ml-1 mt-1">
-                    <span className="material-icons-round text-[12px] text-primary animate-pulse">verified</span>
-                    <p className="text-[9px] text-primary font-black uppercase tracking-widest">
+                    <span className="material-icons-round text-xs text-primary animate-pulse">verified</span>
+                    <p className="text-[11px] text-primary font-black uppercase tracking-wider">
                       Identificamos cobertura! Continue digitando...
                     </p>
                   </div>
                 )}
                 {neighborhoodFee && (
                   <div className="flex items-center gap-1.5 ml-1 mt-1">
-                    <span className="material-icons-round text-[10px] text-emerald-500">local_shipping</span>
-                    <p className="text-[9px] text-emerald-500 font-black uppercase tracking-widest">
+                    <span className="material-icons-round text-xs text-emerald-500">local_shipping</span>
+                    <p className="text-[11px] text-emerald-500 font-black uppercase tracking-wider">
                       Entrega disponível: {(neighborhoodFee.fee_cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                     </p>
                   </div>
@@ -294,7 +294,7 @@ const Checkout: React.FC<CheckoutProps> = ({
               </div>
               <div className="grid grid-cols-4 gap-3">
                 <div className="col-span-3 space-y-1.5 group">
-                  <label className="text-[10px] font-black uppercase text-dark-text-secondary ml-1 group-focus-within:text-primary transition-colors">Rua / Avenida</label>
+                  <label className="text-xs font-black uppercase text-dark-text-secondary ml-1 group-focus-within:text-primary transition-colors">Rua / Avenida</label>
                   <div className="relative">
                     <input
                       type="text"
@@ -309,7 +309,7 @@ const Checkout: React.FC<CheckoutProps> = ({
                   </div>
                 </div>
                 <div className="col-span-1 space-y-1.5 group">
-                  <label className="text-[10px] font-black uppercase text-dark-text-secondary ml-1 group-focus-within:text-primary transition-colors">Nº</label>
+                  <label className="text-xs font-black uppercase text-dark-text-secondary ml-1 group-focus-within:text-primary transition-colors">Nº</label>
                   <input
                     type="text"
                     name="number"
@@ -321,7 +321,7 @@ const Checkout: React.FC<CheckoutProps> = ({
               </div>
 
               <div className="space-y-1.5 group">
-                <label className="text-[10px] font-black uppercase text-dark-text-secondary ml-1 group-focus-within:text-primary transition-colors">Complemento</label>
+                <label className="text-xs font-black uppercase text-dark-text-secondary ml-1 group-focus-within:text-primary transition-colors">Complemento</label>
                 <input
                   type="text"
                   name="complement"
@@ -411,7 +411,7 @@ const Checkout: React.FC<CheckoutProps> = ({
 
       <footer className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-dark-bg/95 backdrop-blur-xl border-t border-white/5 p-6 pb-8 z-50 rounded-t-3xl shadow-2xl space-y-3">
         {!isFormValid && !isLoading && (
-          <p className="text-[9px] text-rose-500 font-black uppercase text-center animate-pulse tracking-widest">Preencha todos os campos obrigatórios acima</p>
+          <p className="text-[11px] text-rose-500 font-black uppercase text-center animate-pulse tracking-wider">Preencha todos os campos obrigatórios acima</p>
         )}
         <button
           onClick={() => {

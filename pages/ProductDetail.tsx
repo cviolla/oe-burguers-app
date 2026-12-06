@@ -150,10 +150,10 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ product, onBack, onAddToC
             <div className="flex flex-col">
               <span className="text-2xl font-black text-primary leading-none">R$ {product.price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
               {addonsTotal > 0 && (
-                <span className="text-[10px] text-white/30 font-bold mt-1 uppercase tracking-widest">+ R$ {addonsTotal.toFixed(2)} em adicionais</span>
+                <span className="text-[11px] text-white/40 font-bold mt-1 uppercase tracking-wider">+ R$ {addonsTotal.toFixed(2)} em adicionais</span>
               )}
             </div>
-            <span className="bg-primary/10 text-primary text-[10px] font-black px-2 py-1 rounded-full uppercase tracking-widest">Mais Pedido</span>
+            <span className="bg-primary/10 text-primary text-[11px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider">Mais Pedido</span>
           </div>
         </div>
 
@@ -162,7 +162,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ product, onBack, onAddToC
           <section className="mb-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-black text-lg uppercase tracking-tight">Adicionais</h3>
-              <span className="text-[9px] bg-white/5 text-white/40 px-3 py-1 rounded-full font-black uppercase tracking-[0.2em]">Opcional</span>
+              <span className="text-[11px] bg-white/5 text-white/40 px-3 py-1 rounded-full font-black uppercase tracking-[0.2em]">Opcional</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
               {addons.map((addon) => (
@@ -177,12 +177,12 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ product, onBack, onAddToC
                     <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all ${selectedAddons.includes(addon.id) ? 'bg-primary border-primary' : 'border-white/20'}`}>
                       {selectedAddons.includes(addon.id) && <span className="material-icons-round text-dark-bg text-[10px] font-black">check</span>}
                     </div>
-                    <span className={`text-[11px] font-bold truncate ${selectedAddons.includes(addon.id) ? 'text-white' : 'text-white/60'}`}>
+                    <span className={`text-xs font-bold truncate ${selectedAddons.includes(addon.id) ? 'text-white' : 'text-white/60'}`}>
                       {addon.label || addon.name}
                     </span>
                   </div>
                   <div className="flex justify-end">
-                    <span className={`text-[10px] font-black ${selectedAddons.includes(addon.id) ? 'text-primary' : 'text-white/30'}`}>
+                    <span className={`text-[11px] font-black ${selectedAddons.includes(addon.id) ? 'text-primary' : 'text-white/40'}`}>
                       + R$ {(addon.price !== undefined ? addon.price : (addon.price_delta_cents ? addon.price_delta_cents / 100 : 0)).toFixed(2)}
                     </span>
                   </div>
@@ -230,7 +230,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ product, onBack, onAddToC
             </button>
           </div>
           <div className="text-right">
-            <span className="text-[9px] uppercase font-black text-white/20 block tracking-[0.2em] mb-0.5">Subtotal</span>
+            <span className="text-[11px] uppercase font-black text-white/30 block tracking-[0.2em] mb-0.5">Subtotal</span>
             <span className="text-xl font-black text-primary tracking-tighter">R$ {subtotal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
           </div>
         </div>
@@ -244,7 +244,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ product, onBack, onAddToC
           }}
           className="w-full font-black py-4.5 rounded-[1.8rem] shadow-2xl transition-all flex items-center justify-center gap-3 group bg-primary hover:bg-white text-dark-bg shadow-primary/20 active:scale-[0.98]"
         >
-          <span className="text-[13px] uppercase tracking-[0.2em]">Adicionar ao Carrinho</span>
+          <span className="text-sm uppercase tracking-[0.2em]">Adicionar ao Carrinho</span>
           <span className="material-icons-round group-hover:translate-x-1 transition-transform">shopping_basket</span>
         </button>
       </footer>

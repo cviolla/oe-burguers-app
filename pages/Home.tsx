@@ -131,14 +131,14 @@ const Home: React.FC<HomeProps> = ({ userName, products, categoriesFromDB, onPro
             <h1 className="text-2xl font-black tracking-tight text-white leading-none mb-3">Olá, {userName}</h1>
 
             <div className="flex items-center gap-1.5">
-              <span className="text-[9px] text-primary font-black uppercase tracking-[0.1em] whitespace-nowrap">OE BURGUERS</span>
+              <span className="text-[11px] text-primary font-black uppercase tracking-[0.1em] whitespace-nowrap">OE BURGUERS</span>
               <a
                 href="https://www.google.com/maps/search/?api=1&query=Praça+Nossa+Sra.+das+Graças+-+Ponta+Negra,+Maricá+-+RJ,+Brasil"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 text-[9px] text-primary hover:opacity-80 transition-all font-black uppercase tracking-wider group whitespace-nowrap"
+                className="flex items-center gap-1 text-[11px] text-primary hover:opacity-80 transition-all font-black uppercase tracking-wider group whitespace-nowrap"
               >
-                <span className="material-icons-round text-[10px] group-hover:scale-110 transition-transform">location_on</span>
+                <span className="material-icons-round text-xs group-hover:scale-110 transition-transform">location_on</span>
                 Praça N. Sra. das Graças
               </a>
             </div>
@@ -146,14 +146,14 @@ const Home: React.FC<HomeProps> = ({ userName, products, categoriesFromDB, onPro
           <div className="flex items-center gap-4">
             <div className="flex flex-col items-end gap-1.5">
               <div
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-all ${isOpen ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.1)]' : 'bg-rose-500/10 border-rose-500/20 text-rose-500 cursor-pointer active:scale-95'}`}
+                className={`flex items-center gap-1.5 px-3 py-1 rounded-full border transition-all ${isOpen ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.1)]' : 'bg-rose-500/10 border-rose-500/20 text-rose-500 cursor-pointer active:scale-95'}`}
                 onClick={() => !isOpen && onOpenInfo()}
               >
                 <span className={`w-1.5 h-1.5 rounded-full ${isOpen ? 'bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-rose-500'}`}></span>
-                <span className="text-[9px] font-black uppercase tracking-widest">{isOpen ? 'Aberto' : 'Fechado'}</span>
-                {!isOpen && <span className="material-icons-round text-[10px] opacity-40">info</span>}
+                <span className="text-[11px] font-black uppercase tracking-widest">{isOpen ? 'Aberto' : 'Fechado'}</span>
+                {!isOpen && <span className="material-icons-round text-xs opacity-40">info</span>}
               </div>
-              <p className="text-[9px] text-white/30 font-black tracking-[0.1em] uppercase whitespace-nowrap">18:00 às 00:30</p>
+              <p className="text-[11px] text-white/40 font-black tracking-[0.08em] uppercase whitespace-nowrap">18:00 às 00:30</p>
             </div>
           </div>
         </header>
@@ -165,7 +165,7 @@ const Home: React.FC<HomeProps> = ({ userName, products, categoriesFromDB, onPro
                 key={cat}
                 id={`btn-${cat}`}
                 onClick={() => scrollToCategory(cat)}
-                className={`px-5 py-2 rounded-full text-[11px] font-bold whitespace-nowrap transition-all duration-300 active:scale-95 ${activeCategory === cat
+                className={`px-5 py-2.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-300 active:scale-95 ${activeCategory === cat
                   ? 'bg-primary text-dark-bg shadow-lg shadow-primary/20'
                   : 'bg-dark-card text-dark-text-secondary border border-white/5'
                   }`}
@@ -304,32 +304,32 @@ const ProductCard: React.FC<{
         draggable="false"
       />
       {product.isBestSeller && (
-        <div className="absolute top-2 left-2 bg-amber-500 text-dark-bg text-[7px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest shadow-lg">🔥 Best</div>
+        <div className="absolute top-2 left-2 bg-amber-500 text-dark-bg text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest shadow-lg">🔥 Best</div>
       )}
     </div>
     <div className="flex flex-col justify-between flex-1 py-1">
       <div>
         <h4 className="font-black text-sm text-white group-hover:text-primary transition-colors line-clamp-1 tracking-tight mb-1">{product.name}</h4>
-        <p className="text-[10px] text-white/55 line-clamp-2 leading-tight font-medium">{product.description}</p>
+        <p className="text-xs text-white/55 line-clamp-2 leading-snug font-medium">{product.description}</p>
       </div>
       <div className="flex items-end justify-between">
         <div className="flex flex-col">
-          <span className="text-[9px] font-black text-primary/50 uppercase tracking-[0.2em] leading-none mb-1">{product.category}</span>
+          <span className="text-[11px] font-black text-primary/60 uppercase tracking-wider leading-none mb-1">{product.category}</span>
           <span className="text-white font-black text-lg tracking-tighter leading-none">R$ {product.price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
         </div>
 
         {quantity > 0 ? (
-          <div className="flex items-center gap-2.5 bg-dark-bg/60 backdrop-blur-3xl border border-white/10 rounded-full p-1 shadow-2xl animate-in zoom-in-50 duration-300">
+          <div className="flex items-center gap-2 bg-dark-bg/60 backdrop-blur-3xl border border-white/10 rounded-full p-1 shadow-2xl animate-in zoom-in-50 duration-300">
             <button
               onClick={(e) => onUpdate(e, -1)}
-              className="w-7 h-7 rounded-full bg-white/5 flex items-center justify-center text-white/60 hover:text-rose-500 transition-colors"
+              className="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center text-white/60 hover:text-rose-500 transition-colors"
             >
               <span className="material-icons-round text-base">remove</span>
             </button>
-            <span className="text-xs font-black text-white min-w-[12px] text-center">{quantity}</span>
+            <span className="text-sm font-black text-white min-w-[16px] text-center">{quantity}</span>
             <button
               onClick={(e) => onUpdate(e, 1)}
-              className="w-7 h-7 rounded-full bg-primary text-dark-bg flex items-center justify-center transition-all active:scale-95"
+              className="w-9 h-9 rounded-full bg-primary text-dark-bg flex items-center justify-center transition-all active:scale-95"
             >
               <span className="material-icons-round text-base">add</span>
             </button>
@@ -337,7 +337,7 @@ const ProductCard: React.FC<{
         ) : (
           <button
             onClick={onAdd}
-            className="w-9 h-9 rounded-full bg-primary text-dark-bg flex items-center justify-center shadow-lg shadow-primary/20 transition-all duration-500 group-hover:scale-110 active:scale-90"
+            className="w-10 h-10 rounded-full bg-primary text-dark-bg flex items-center justify-center shadow-lg shadow-primary/20 transition-all duration-500 group-hover:scale-110 active:scale-90"
           >
             <span className="material-icons-round text-lg">add</span>
           </button>

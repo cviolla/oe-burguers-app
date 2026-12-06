@@ -46,7 +46,7 @@ const Cart: React.FC<CartProps> = ({ cartItems, onUpdateQty, onRemove, onClear, 
           <span className="material-icons-round">arrow_back_ios_new</span>
         </button>
         <h1 className="text-xl font-black text-white">Seu Carrinho</h1>
-        <button onClick={onClear} className="text-rose-500 text-[10px] font-black uppercase tracking-widest bg-rose-500/5 px-4 py-2 rounded-xl border border-rose-500/10 active:scale-95 transition-all">Limpar</button>
+        <button onClick={onClear} className="text-rose-500 text-[11px] font-black uppercase tracking-widest bg-rose-500/5 px-4 py-2 rounded-xl border border-rose-500/10 active:scale-95 transition-all">Limpar</button>
       </header>
 
 
@@ -67,7 +67,7 @@ const Cart: React.FC<CartProps> = ({ cartItems, onUpdateQty, onRemove, onClear, 
                     {item.options && item.options.length > 0 && (
                       <div className="flex flex-wrap gap-1 mt-1.5">
                         {item.options.map((opt, i) => (
-                          <span key={i} className="text-[8px] bg-primary/10 text-primary border border-primary/20 px-1.5 py-0.5 rounded-md font-black uppercase tracking-tight">
+                          <span key={i} className="text-[11px] bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded-md font-black uppercase tracking-tight">
                             + {opt}
                           </span>
                         ))}
@@ -79,17 +79,17 @@ const Cart: React.FC<CartProps> = ({ cartItems, onUpdateQty, onRemove, onClear, 
                     <div className="flex items-center gap-3 bg-dark-bg p-1.5 rounded-full border border-white/5 shadow-inner">
                       <button
                         onClick={() => onUpdateQty(item.cartId || item.id, -1)}
-                        className="w-7 h-7 flex items-center justify-center rounded-full bg-dark-card text-white/40 hover:text-primary transition-all active:scale-90"
+                        className="w-9 h-9 flex items-center justify-center rounded-full bg-dark-card text-white/40 hover:text-primary transition-all active:scale-90"
                       >
-                        <span className="material-icons-round text-sm">remove</span>
+                        <span className="material-icons-round text-base">remove</span>
                       </button>
-                      <span className="text-xs font-black w-4 text-center">{item.quantity}</span>
+                      <span className="text-sm font-black w-5 text-center">{item.quantity}</span>
                       <button
                         onClick={() => onUpdateQty(item.cartId || item.id, 1)}
                         disabled={!isOpen}
-                        className={`w-7 h-7 flex items-center justify-center rounded-full transition-all ${isOpen ? 'bg-primary text-dark-bg active:scale-90 shadow-lg shadow-primary/20' : 'bg-white/5 text-white/20 cursor-not-allowed'}`}
+                        className={`w-9 h-9 flex items-center justify-center rounded-full transition-all ${isOpen ? 'bg-primary text-dark-bg active:scale-90 shadow-lg shadow-primary/20' : 'bg-white/5 text-white/20 cursor-not-allowed'}`}
                       >
-                        <span className="material-icons-round text-sm">add</span>
+                        <span className="material-icons-round text-base">add</span>
                       </button>
                     </div>
                   </div>
@@ -120,7 +120,7 @@ const Cart: React.FC<CartProps> = ({ cartItems, onUpdateQty, onRemove, onClear, 
         </div>
         <button
           onClick={onCheckout}
-          className={`w-full font-black py-5 rounded-full flex items-center justify-center gap-4 transition-all uppercase tracking-[0.2em] text-xs ${isOpen ? 'bg-gradient-to-br from-primary to-primary/80 text-dark-bg shadow-2xl shadow-primary/20 active:scale-[0.98]' : 'bg-white/5 text-white/20 cursor-not-allowed shadow-none'}`}
+          className={`w-full font-black py-5 rounded-full flex items-center justify-center gap-4 transition-all uppercase tracking-[0.2em] text-sm ${isOpen ? 'bg-gradient-to-br from-primary to-primary/80 text-dark-bg shadow-2xl shadow-primary/20 active:scale-[0.98]' : 'bg-white/5 text-white/20 cursor-not-allowed shadow-none'}`}
         >
           <span className="material-icons-round text-xl">{isOpen ? 'payments' : 'lock'}</span>
           {isOpen ? 'Finalizar Pedido' : 'Loja Fechada'}
