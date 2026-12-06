@@ -290,33 +290,53 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
             const playTone = () => {
                 if (isLoop && !newOrderAlertRef.current) return;
 
-                const osc = context.createOscillator();
-                const gain = context.createGain();
-
-                // 'square' é extremamente estridente e corta qualquer ruído de fundo
-                osc.type = 'square';
-
                 const now = context.currentTime;
-                osc.frequency.setValueAtTime(1400, now);
-                osc.frequency.exponentialRampToValueAtTime(1100, now + 0.1);
-                osc.frequency.exponentialRampToValueAtTime(1400, now + 0.2);
-                osc.frequency.exponentialRampToValueAtTime(1100, now + 0.3);
+                const notes = [
+                    { freq: 523.25, offset: 0.00 },  // C5
+                    { freq: 659.25, offset: 0.11 },  // E5
+                    { freq: 783.99, offset: 0.22 },  // G5
+                    { freq: 1046.50, offset: 0.33 }, // C6
+                ];
 
-                gain.gain.setValueAtTime(0, now);
-                gain.gain.linearRampToValueAtTime(0.5, now + 0.02);
-                gain.gain.linearRampToValueAtTime(0.3, now + 0.1);
-                gain.gain.linearRampToValueAtTime(0, now + 0.4);
+                notes.forEach(({ freq, offset }) => {
+                    const start = now + offset;
 
-                osc.connect(gain);
-                gain.connect(context.destination);
-                osc.start();
-                osc.stop(now + 0.4);
+                    // Fundamental (triangle) - corpo limpo de campainha
+                    const mainOsc = context.createOscillator();
+                    const mainGain = context.createGain();
+                    mainOsc.type = 'triangle';
+                    mainOsc.frequency.setValueAtTime(freq, start);
+
+                    mainGain.gain.setValueAtTime(0.0001, start);
+                    mainGain.gain.linearRampToValueAtTime(0.38, start + 0.015);
+                    mainGain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+
+                    mainOsc.connect(mainGain);
+                    mainGain.connect(context.destination);
+                    mainOsc.start(start);
+                    mainOsc.stop(start + 0.46);
+
+                    // Harmônico 1 oitava acima (sine) - brilho audível na cozinha
+                    const harmOsc = context.createOscillator();
+                    const harmGain = context.createGain();
+                    harmOsc.type = 'sine';
+                    harmOsc.frequency.setValueAtTime(freq * 2, start);
+
+                    harmGain.gain.setValueAtTime(0.0001, start);
+                    harmGain.gain.linearRampToValueAtTime(0.12, start + 0.015);
+                    harmGain.gain.exponentialRampToValueAtTime(0.001, start + 0.30);
+
+                    harmOsc.connect(harmGain);
+                    harmGain.connect(context.destination);
+                    harmOsc.start(start);
+                    harmOsc.stop(start + 0.31);
+                });
 
                 if (isLoop && newOrderAlertRef.current) {
                     if (alarmTimerRef.current) clearTimeout(alarmTimerRef.current);
                     alarmTimerRef.current = setTimeout(() => {
                         if (newOrderAlertRef.current) playTone();
-                    }, 600);
+                    }, 2200);
                 }
             };
 
