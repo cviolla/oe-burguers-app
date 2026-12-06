@@ -382,6 +382,91 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
         }
     }, [newOrderAlert, hasInteracted]);
 
+    // Alerta visual e sonoro para pedidos sem confirmação de pagamento há 10+ min
+    const OVERDUE_PAYMENT_MS = 10 * 60 * 1000;
+    const [nowTick, setNowTick] = useState(() => Date.now());
+
+    useEffect(() => {
+        const tickInterval = setInterval(() => {
+            setNowTick(Date.now());
+        }, 15000);
+        return () => clearInterval(tickInterval);
+    }, []);
+
+    const overdueUnpaidOrders = React.useMemo(() => {
+        return orders.filter(
+            o =>
+                o.status !== 'finalizado' &&
+                o.status !== 'cancelado' &&
+                o.payment_status !== 'pago' &&
+                nowTick - new Date(o.created_at).getTime() >= OVERDUE_PAYMENT_MS
+        );
+    }, [orders, nowTick]);
+
+    const overdueUnpaidIds = React.useMemo(
+        () => new Set(overdueUnpaidOrders.map(o => o.id)),
+        [overdueUnpaidOrders]
+    );
+
+    const playUnpaidReminderSound = () => {
+        try {
+            const AudioContextClass = (window.AudioContext || (window as any).webkitAudioContext);
+            if (!audioContextRef.current) {
+                audioContextRef.current = new AudioContextClass();
+            }
+            const context = audioContextRef.current;
+
+            const triggerPulses = () => {
+                const now = context.currentTime;
+                const pulses = [
+                    { freq: 880, offset: 0.00 },
+                    { freq: 660, offset: 0.18 },
+                ];
+
+                pulses.forEach(({ freq, offset }) => {
+                    const start = now + offset;
+                    const osc = context.createOscillator();
+                    const gain = context.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, start);
+
+                    gain.gain.setValueAtTime(0.0001, start);
+                    gain.gain.linearRampToValueAtTime(0.32, start + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.14);
+
+                    osc.connect(gain);
+                    gain.connect(context.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.15);
+                });
+            };
+
+            if (context.state === 'suspended') {
+                context.resume().then(() => triggerPulses());
+            } else {
+                triggerPulses();
+            }
+        } catch (e) {
+            console.error('Unpaid reminder audio error:', e);
+        }
+    };
+
+    useEffect(() => {
+        if (overdueUnpaidOrders.length === 0 || !hasInteracted) return;
+
+        if (!newOrderAlertRef.current) {
+            playUnpaidReminderSound();
+        }
+
+        const interval = setInterval(() => {
+            if (!newOrderAlertRef.current) {
+                playUnpaidReminderSound();
+            }
+        }, 8000);
+
+        return () => clearInterval(interval);
+    }, [overdueUnpaidOrders.length, hasInteracted]);
+
     useEffect(() => {
         fetchCategories();
         fetchOrders();
@@ -1500,36 +1585,37 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
 
     const renderPDV = () => (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-5 duration-500">
-            <div className="bg-dark-card/40 border border-white/5 p-4 rounded-2xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 backdrop-blur-3xl premium-shadow mb-4 overflow-hidden relative group">
-                <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                        <div className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-500 ${storeStatus === 'open' ? 'bg-emerald-500/20 text-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.1)]' : storeStatus === 'closed' ? 'bg-rose-500/20 text-rose-500 shadow-[0_0_15px_rgba(244,63,94,0.1)]' : 'bg-primary/10 text-primary'}`}>
-                            <span className="material-icons-round text-2xl">
+            <div className="bg-dark-card/40 border border-white/5 p-3.5 sm:p-4 rounded-2xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4 backdrop-blur-3xl premium-shadow mb-4 overflow-hidden relative group">
+                <div className="flex items-center justify-between gap-2 min-w-0">
+                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                        <div className={`w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl flex items-center justify-center transition-all duration-500 ${storeStatus === 'open' ? 'bg-emerald-500/20 text-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.1)]' : storeStatus === 'closed' ? 'bg-rose-500/20 text-rose-500 shadow-[0_0_15px_rgba(244,63,94,0.1)]' : 'bg-primary/10 text-primary'}`}>
+                            <span className="material-icons-round text-xl sm:text-2xl">
                                 {storeStatus === 'open' ? 'lock_open' : storeStatus === 'closed' ? 'lock' : 'schedule'}
                             </span>
                         </div>
-                        <div className="space-y-0.5">
-                            <h3 className="text-xs font-black uppercase tracking-[0.16em] leading-tight text-white/50">Gestão de Disponibilidade</h3>
-                            <p className="text-[11px] text-primary font-black uppercase tracking-wider">Controle da Loja</p>
+                        <div className="space-y-0.5 min-w-0">
+                            <h3 className="text-[11px] sm:text-xs font-black uppercase tracking-wider leading-tight text-white/50 truncate">Gestão de Disponibilidade</h3>
+                            <p className="text-[11px] text-primary font-black uppercase tracking-wide truncate">Controle da Loja</p>
                         </div>
                     </div>
-                    <div className="flex items-center gap-2 lg:hidden">
+                    <div className="flex items-center gap-1.5 shrink-0 lg:hidden">
                         <button
                             onClick={() => {
                                 setHasInteracted(true);
                                 playNotificationSound(false);
                             }}
-                            className="w-11 h-11 rounded-full border bg-white/5 border-white/10 text-white/50 hover:text-primary flex items-center justify-center transition-all active:scale-95"
+                            className="w-10 h-10 shrink-0 rounded-full border bg-white/5 border-white/10 text-white/50 hover:text-primary flex items-center justify-center transition-all active:scale-95"
                             title="Testar Som de Alerta"
                         >
                             <span className="material-icons-round text-lg">volume_up</span>
                         </button>
                         <button
                             onClick={() => setPushEnabled(!pushEnabled)}
-                            className={`h-11 flex items-center gap-2 px-4 rounded-full border transition-all active:scale-95 ${pushEnabled ? 'bg-primary/20 border-primary text-primary' : 'bg-white/5 border-white/10 text-white/30'}`}
+                            className={`h-10 shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3.5 rounded-full border transition-all active:scale-95 whitespace-nowrap ${pushEnabled ? 'bg-primary/20 border-primary text-primary' : 'bg-white/5 border-white/10 text-white/30'}`}
                         >
                             <span className="material-icons-round text-base">{pushEnabled ? 'notifications_active' : 'notifications_off'}</span>
-                            <span className="text-xs font-black uppercase tracking-wider">{pushEnabled ? 'Push Ativo' : 'Push Inativo'}</span>
+                            <span className="text-[11px] sm:text-xs font-black uppercase tracking-wide sm:hidden">Push</span>
+                            <span className="hidden sm:inline text-xs font-black uppercase tracking-wider">{pushEnabled ? 'Push Ativo' : 'Push Inativo'}</span>
                         </button>
                     </div>
                 </div>
@@ -1555,58 +1641,58 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                         </button>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 lg:flex lg:items-center">
+                    <div className="grid grid-cols-3 gap-1.5 sm:gap-2 lg:flex lg:items-center">
                         <button
                             onClick={() => handleUpdateStoreStatus('open')}
-                            className={`h-11 px-4 lg:px-5 rounded-xl text-xs sm:text-[13px] font-black uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 border ${storeStatus === 'open'
+                            className={`h-11 px-1.5 sm:px-4 lg:px-5 rounded-xl text-[11px] sm:text-[13px] font-black uppercase tracking-normal sm:tracking-wider transition-all duration-300 flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap min-w-0 border ${storeStatus === 'open'
                                 ? 'bg-emerald-500 border-emerald-400 text-dark-bg shadow-lg shadow-emerald-500/20'
                                 : 'bg-white/5 border-white/5 text-white/40 hover:text-emerald-500'
                                 }`}
                         >
-                            <span className="material-icons-round text-lg">check_circle</span>
+                            <span className="material-icons-round text-base sm:text-lg shrink-0">check_circle</span>
                             Aberto
                         </button>
 
                         <button
                             onClick={() => handleUpdateStoreStatus('auto')}
-                            className={`h-11 px-4 lg:px-5 rounded-xl text-xs sm:text-[13px] font-black uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 border ${storeStatus === 'auto'
+                            className={`h-11 px-1.5 sm:px-4 lg:px-5 rounded-xl text-[11px] sm:text-[13px] font-black uppercase tracking-normal sm:tracking-wider transition-all duration-300 flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap min-w-0 border ${storeStatus === 'auto'
                                 ? 'bg-amber-500 border-amber-400 text-dark-bg shadow-lg shadow-amber-500/20'
                                 : 'bg-white/5 border-white/5 text-white/40 hover:text-amber-500'
                                 }`}
                         >
-                            <span className="material-icons-round text-lg">schedule</span>
+                            <span className="material-icons-round text-base sm:text-lg shrink-0">schedule</span>
                             Auto
                         </button>
 
                         <button
                             onClick={() => handleUpdateStoreStatus('closed')}
-                            className={`h-11 px-4 lg:px-5 rounded-xl text-xs sm:text-[13px] font-black uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 border ${storeStatus === 'closed'
+                            className={`h-11 px-1.5 sm:px-4 lg:px-5 rounded-xl text-[11px] sm:text-[13px] font-black uppercase tracking-normal sm:tracking-wider transition-all duration-300 flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap min-w-0 border ${storeStatus === 'closed'
                                 ? 'bg-rose-500 border-rose-400 text-white shadow-lg shadow-rose-500/20'
                                 : 'bg-white/5 border-white/5 text-white/40 hover:text-rose-500'
                                 }`}
                         >
-                            <span className="material-icons-round text-lg">block</span>
+                            <span className="material-icons-round text-base sm:text-lg shrink-0">block</span>
                             Fechado
                         </button>
                     </div>
                 </div>
             </div>
 
-            <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                    <h2 className="text-xl font-black  tracking-tighter uppercase leading-none">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="space-y-0.5 min-w-0">
+                    <h2 className="text-lg sm:text-xl font-black tracking-tighter uppercase leading-none whitespace-nowrap">
                         {selectionMode
                             ? `${selectedOrderIds.size} selecionado(s)`
                             : showOrderTrash ? 'Pedidos Cancelados' : 'Fila de Pedidos'}
                     </h2>
-                    <p className="text-[11px] text-white/20 font-black uppercase tracking-widest">
+                    <p className="text-[11px] text-white/30 font-black uppercase tracking-wider">
                         {selectionMode ? 'Modo de seleção ativo' : showOrderTrash ? 'Lixeira de pedidos' : 'Painel de controle de vendas'}
                     </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                     {!showOrderTrash && !selectionMode && (
-                        <span className="bg-primary/10 text-primary border border-primary/20 px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-widest flex items-center gap-2">
-                            <span className="w-1 h-1 bg-primary rounded-full animate-pulse"></span>
+                        <span className="bg-primary/10 text-primary border border-primary/20 px-2.5 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
+                            <span className="w-1.5 h-1.5 bg-primary rounded-full animate-pulse shrink-0"></span>
                             {orders.filter(o => o.status !== 'finalizado' && o.status !== 'cancelado').length} Ativos
                         </span>
                     )}
@@ -1619,7 +1705,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                     setSelectionMode(true);
                                 }
                             }}
-                            className={`w-9 h-9 aspect-square shrink-0 rounded-full flex items-center justify-center transition-all border ${selectionMode
+                            className={`w-10 h-10 aspect-square shrink-0 rounded-full flex items-center justify-center transition-all border ${selectionMode
                                     ? 'bg-primary text-dark-bg border-primary'
                                     : 'bg-white/5 text-white/40 border-white/10 hover:text-primary'
                                 }`}
@@ -1630,7 +1716,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                     )}
                     <button
                         onClick={() => { setShowOrderTrash(!showOrderTrash); exitSelectionMode(); }}
-                        className={`w-9 h-9 aspect-square shrink-0 rounded-full flex items-center justify-center transition-all ${showOrderTrash ? 'bg-primary text-dark-bg' : 'bg-white/5 text-white/40 border border-white/10 hover:text-rose-500'}`}
+                        className={`w-10 h-10 aspect-square shrink-0 rounded-full flex items-center justify-center transition-all ${showOrderTrash ? 'bg-primary text-dark-bg' : 'bg-white/5 text-white/40 border border-white/10 hover:text-rose-500'}`}
                         title={showOrderTrash ? "Voltar para Fila" : "Ver Lixeira"}
                     >
                         <span className="material-icons-round text-lg">{showOrderTrash ? 'arrow_back' : 'delete_sweep'}</span>
@@ -1710,9 +1796,13 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                 {(showOrderTrash
                     ? orders.filter(o => o.status === 'cancelado')
                     : orders.filter(o => o.status !== 'finalizado' && o.status !== 'cancelado')
-                ).map(order => (
+                ).map(order => {
+                    const isOverdueUnpaid = !showOrderTrash && overdueUnpaidIds.has(order.id);
+                    const elapsedMinutes = Math.floor((nowTick - new Date(order.created_at).getTime()) / 60000);
+                    return (
                     <div
                         key={order.id}
+                        id={`order-card-${order.id}`}
                         onClick={() => selectionMode && toggleOrderSelection(order.id)}
                         className={`bg-dark-card/60 backdrop-blur-md border rounded-lg p-4 space-y-3 premium-shadow transition-all ${selectionMode
                                 ? selectedOrderIds.has(order.id)
@@ -1720,11 +1810,19 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                     : 'border-white/5 hover:border-primary/20 cursor-pointer opacity-60'
                                 : showOrderTrash
                                     ? 'border-rose-500/20 opacity-80'
-                                    : 'border-white/5 hover:border-primary/20'
+                                    : isOverdueUnpaid
+                                        ? 'border-rose-500 ring-2 ring-rose-500/40 bg-rose-500/5'
+                                        : 'border-white/5 hover:border-primary/20'
                             }`}
                     >
-                        <div className="flex justify-between items-center">
-                            <div className="flex gap-2 items-center">
+                        {isOverdueUnpaid && (
+                            <div className="bg-rose-500/20 border border-rose-500/40 text-rose-300 px-3 py-1.5 rounded-lg flex items-center gap-2 text-[11px] font-black uppercase tracking-wide animate-pulse">
+                                <span className="material-icons-round text-sm text-rose-400 shrink-0">warning</span>
+                                <span>{elapsedMinutes} min sem confirmação de pagamento</span>
+                            </div>
+                        )}
+                        <div className="flex justify-between items-center gap-2 flex-wrap">
+                            <div className="flex gap-2 items-center shrink-0">
                                 {selectionMode ? (
                                     <span
                                         className={`material-icons-round text-xl transition-all ${selectedOrderIds.has(order.id) ? 'text-primary' : 'text-white/20'
@@ -1742,7 +1840,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                         <span className="material-icons-round text-sm">print</span>
                                     </button>
                                 )}
-                                <span className={`px-2.5 py-1 border rounded-md text-[11px] font-black  ${showOrderTrash ? 'bg-rose-500/10 text-rose-500 border-rose-500/20' : 'bg-primary/10 text-primary border-primary/20'}`}>
+                                <span className={`px-2.5 py-1 border rounded-md text-[11px] font-black whitespace-nowrap ${showOrderTrash ? 'bg-rose-500/10 text-rose-500 border-rose-500/20' : 'bg-primary/10 text-primary border-primary/20'}`}>
                                     #{order.short_id}
                                 </span>
                             </div>
@@ -1752,7 +1850,11 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                         e.stopPropagation();
                                         updatePaymentStatus(order.id, order.payment_status === 'pago' ? 'pendente' : 'pago');
                                     }}
-                                    className={`px-2.5 py-1.5 rounded-md text-[11px] font-black uppercase tracking-wider transition-all active:scale-95 border ${order.payment_status === 'pago' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-rose-500/20 text-rose-500 border-rose-500/40 animate-pulse'
+                                    className={`px-2.5 py-1.5 rounded-md text-[11px] font-black uppercase tracking-wider transition-all active:scale-95 border whitespace-nowrap ${order.payment_status === 'pago'
+                                        ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
+                                        : isOverdueUnpaid
+                                            ? 'bg-rose-500 text-white border-rose-400 shadow-lg shadow-rose-500/40 animate-pulse'
+                                            : 'bg-rose-500/20 text-rose-500 border-rose-500/40 animate-pulse'
                                         }`}>
                                     {order.payment_status === 'pago' ? 'Pago' : 'Confirmar Pagamento'}
                                 </button>
@@ -1865,7 +1967,8 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                             </div>
                         </div>
                     </div>
-                ))}
+                    );
+                })}
             </div>
             {showOrderTrash && orders.filter(o => o.status === 'cancelado').length === 0 && (
                 <div className="py-20 flex flex-col items-center justify-center text-center opacity-20">
@@ -2456,15 +2559,39 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                     <span className="material-icons-round text-dark-bg/30">chevron_right</span>
                 </div>
             )}
+            {/* Alerta Urgente: Pagamento Pendente (+10 min) */}
+            {overdueUnpaidOrders.length > 0 && !newOrderAlert && (
+                <div
+                    onClick={() => {
+                        setActiveTab('pdv');
+                        setShowOrderTrash(false);
+                        setTimeout(() => {
+                            document.getElementById(`order-card-${overdueUnpaidOrders[0].id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }, 100);
+                    }}
+                    className="fixed top-16 md:top-6 left-1/2 -translate-x-1/2 z-[190] w-[92%] max-w-md bg-rose-600 border border-rose-400 p-4 rounded-2xl shadow-[0_15px_45px_rgba(225,29,72,0.5)] flex items-center gap-3 cursor-pointer animate-pulse-alert"
+                >
+                    <div className="w-11 h-11 shrink-0 bg-white/15 rounded-xl flex items-center justify-center text-white">
+                        <span className="material-icons-round text-2xl">payments</span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                        <h4 className="text-white font-black text-[13px] uppercase leading-tight">Pagamento Pendente (+10 min)</h4>
+                        <p className="text-white/90 font-bold text-[11px] truncate">
+                            {overdueUnpaidOrders.length} pedido(s): {overdueUnpaidOrders.slice(0, 3).map(o => `#${o.short_id}`).join(', ')} — toque para confirmar
+                        </p>
+                    </div>
+                    <span className="material-icons-round text-white/70 shrink-0">chevron_right</span>
+                </div>
+            )}
             {/* Super Header (Mobile only) */}
-            <header className="px-6 py-4 flex items-center justify-between sticky top-0 bg-dark-bg/60 backdrop-blur-3xl z-50 border-b border-white/5 md:hidden">
-                <div className="flex items-center gap-4">
-                    <div className="space-y-0.5">
-                        <h1 className="text-[1rem] font-black uppercase tracking-tighter leading-none">OE Administração</h1>
-                        <p className="text-[11px] text-primary/40 font-black uppercase tracking-[0.4em]">Painel de Controle</p>
+            <header className="px-4 py-3.5 flex items-center justify-between gap-2 sticky top-0 bg-dark-bg/60 backdrop-blur-3xl z-50 border-b border-white/5 md:hidden">
+                <div className="flex items-center gap-3 min-w-0">
+                    <div className="space-y-0.5 min-w-0">
+                        <h1 className="text-[1rem] font-black uppercase tracking-tighter leading-none whitespace-nowrap">OE Administração</h1>
+                        <p className="text-[11px] text-primary/60 font-black uppercase tracking-widest whitespace-nowrap">Painel de Controle</p>
                     </div>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5 shrink-0">
                     <button
                         onClick={handleLogoutClick}
                         className="w-10 h-10 aspect-square shrink-0 rounded-xl bg-rose-500/10 border border-rose-500/10 flex items-center justify-center text-rose-500 active:scale-90 transition-all shadow-lg"
@@ -2472,12 +2599,12 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                         <span className="material-icons-round text-lg">logout</span>
                     </button>
                     {activeSession && (
-                        <div className="flex flex-col items-end">
-                            <div className="flex items-center gap-1 text-[11px] font-black text-primary uppercase tracking-tighter">
-                                <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                        <div className="flex flex-col items-end shrink-0">
+                            <div className="flex items-center gap-1 text-[11px] font-black text-primary uppercase tracking-tighter whitespace-nowrap">
+                                <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse shrink-0"></span>
                                 {activeSession.deviceName}
                             </div>
-                            <span className="text-[11px] text-white/30 font-bold uppercase tracking-widest leading-none">
+                            <span className="text-[11px] text-white/40 font-bold uppercase tracking-wider leading-none whitespace-nowrap">
                                 {getFormattedOnlineTime()} online
                             </span>
                         </div>
@@ -2532,7 +2659,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
 
                 </header>
 
-                <div className="px-6 py-4 md:p-10 pb-32 md:pb-10 flex-1 overflow-y-auto no-scrollbar">
+                <div className="px-4 py-4 md:p-10 pb-32 md:pb-10 flex-1 overflow-y-auto no-scrollbar">
                     <div className="max-w-[1600px] mx-auto w-full">
                         {activeTab === 'pdv' && renderPDV()}
                         {activeTab === 'vendas' && renderVendas()}
