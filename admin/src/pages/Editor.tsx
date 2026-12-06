@@ -93,42 +93,53 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
     }, [orders, timeRange]);
 
     const clients = React.useMemo(() => {
-        const clientMap = new Map();
-        const profileMap = new Map<string, CustomerProfile>((customerProfiles || []).map(p => [p.phone, p]));
+        const clientMap = new Map<string, any>();
+        const getPhoneKey = (p?: string) => (p || '').replace(/\D/g, '') || 'sem-telefone';
 
-        // Filtra pedidos primeiro com base no timeRange selecionado
-        const relevantOrders = timeRange === 'all'
-            ? orders
-            : orders.filter(order => {
-                const now = new Date();
-                const days = parseInt(timeRange);
-                const cutoff = new Date(now.getTime() - (days * 24 * 60 * 60 * 1000));
-                return new Date(order.created_at) >= cutoff;
+        // 1. Semeia com TODOS os clientes persistidos na tabela customers (mesmo com 0 pedidos recentes)
+        (customerProfiles || []).forEach((profile: CustomerProfile) => {
+            const key = getPhoneKey(profile.phone);
+            clientMap.set(key, {
+                name: profile.name,
+                phone: profile.phone,
+                total_orders: 0,
+                total_spent_cents: 0,
+                last_order_at: null as string | null,
+                neighborhood: '',
+                address: '',
+                is_pickup_fan: 0,
+                is_archived: !!profile.is_archived
             });
+        });
 
-        relevantOrders.forEach(order => {
-            const phone = (order.client_phone || 'sem-telefone').trim();
-            const profile = profileMap.get(phone);
+        // 2. Acumula os pedidos carregados por cliente
+        orders.forEach(order => {
+            const key = getPhoneKey(order.client_phone);
+            const existing = clientMap.get(key);
 
-            const existing = clientMap.get(phone);
-            if (!existing || new Date(order.created_at) > new Date(existing.last_order_at)) {
-                // Se é um cliente novo no mapa OU este pedido é mais recente, atualiza os dados principais
-                clientMap.set(phone, {
-                    name: profile?.name || order.client_name,
+            if (!existing) {
+                clientMap.set(key, {
+                    name: order.client_name,
                     phone: order.client_phone,
-                    total_orders: (existing?.total_orders || 0) + 1,
-                    total_spent_cents: (existing?.total_spent_cents || 0) + order.total_cents,
+                    total_orders: 1,
+                    total_spent_cents: order.total_cents,
                     last_order_at: order.created_at,
                     neighborhood: order.neighborhood,
                     address: order.delivery_address,
-                    is_pickup_fan: order.is_pickup ? (existing?.is_pickup_fan || 0) + 1 : (existing?.is_pickup_fan || 0),
-                    is_archived: profile?.is_archived || false
+                    is_pickup_fan: order.is_pickup ? 1 : 0,
+                    is_archived: false
                 });
             } else {
-                // Se já existe e este pedido é mais antigo, apenas soma os totais
                 existing.total_orders += 1;
                 existing.total_spent_cents += order.total_cents;
                 if (order.is_pickup) existing.is_pickup_fan += 1;
+
+                if (!existing.last_order_at || new Date(order.created_at) > new Date(existing.last_order_at)) {
+                    existing.last_order_at = order.created_at;
+                    existing.neighborhood = order.neighborhood || existing.neighborhood;
+                    existing.address = order.delivery_address || existing.address;
+                    if (!existing.name && order.client_name) existing.name = order.client_name;
+                }
             }
         });
 
@@ -147,8 +158,13 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
             );
         }
 
-        return filteredClients.sort((a: any, b: any) => b.total_spent_cents - a.total_spent_cents);
-    }, [orders, timeRange, clientSearch, customerProfiles, showArchivedClients]);
+        return filteredClients.sort((a: any, b: any) => {
+            if (b.total_spent_cents !== a.total_spent_cents) {
+                return b.total_spent_cents - a.total_spent_cents;
+            }
+            return (a.name || '').localeCompare(b.name || '', 'pt-BR');
+        });
+    }, [orders, clientSearch, customerProfiles, showArchivedClients]);
 
     const handleLogoutClick = async () => {
         const confirmed = showConfirm
@@ -1244,20 +1260,6 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                 {showArchivedClients ? 'Base de clientes inativos ou arquivados' : 'Base de dados e comportamento de compra'}
                             </p>
                         </div>
-
-                        {/* Time Range Selector */}
-                        <div className="flex bg-white/5 p-1 rounded-lg border border-white/5">
-                            {['7', '30', '60', 'all'].map((range) => (
-                                <button
-                                    key={range}
-                                    onClick={() => setTimeRange(range as any)}
-                                    className={`px-2 py-1 text-[11px] font-black uppercase rounded-md transition-all ${timeRange === range ? 'bg-primary text-dark-bg' : 'text-white/40 hover:text-white'
-                                        }`}
-                                >
-                                    {range === 'all' ? 'Tudo' : `${range}D`}
-                                </button>
-                            ))}
-                        </div>
                     </div>
 
                     <div className="flex flex-col gap-3 flex-1">
@@ -1303,7 +1305,12 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                         </div>
                         <div className="bg-dark-card p-4 rounded-xl border border-white/5 space-y-1 premium-shadow relative overflow-hidden group">
                             <p className="text-[11px] font-black text-white/20 uppercase tracking-[0.2em]">Ticket Médio</p>
-                            <p className="text-xl font-black ">{clients.length > 0 ? formatCurrency(clients.reduce((acc, curr) => acc + curr.total_spent_cents, 0) / clients.length) : 'R$ 0,00'}</p>
+                            <p className="text-xl font-black ">{(() => {
+                                const activeBuyers = clients.filter(c => c.total_orders > 0);
+                                return activeBuyers.length > 0
+                                    ? formatCurrency(activeBuyers.reduce((acc, curr) => acc + curr.total_spent_cents, 0) / activeBuyers.length)
+                                    : 'R$ 0,00';
+                            })()}</p>
                         </div>
                         <div className="bg-dark-card p-4 rounded-xl border border-white/5 space-y-1 premium-shadow relative overflow-hidden group">
                             <p className="text-[11px] font-black text-primary/40 uppercase tracking-[0.2em]">Fãs de VIP ⭐</p>
@@ -1381,7 +1388,11 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2 text-white/20">
                                         <span className="material-icons-round text-xs">history</span>
-                                        <p className="text-[11px] font-black uppercase tracking-widest">Último: {new Date(client.last_order_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}</p>
+                                        <p className="text-[11px] font-black uppercase tracking-widest">
+                                            {client.last_order_at
+                                                ? `Último: ${new Date(client.last_order_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}`
+                                                : 'Sem pedidos recentes'}
+                                        </p>
                                     </div>
                                     <a
                                         href={`https://wa.me/55${client.phone?.replace(/\D/g, '')}`}
