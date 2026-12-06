@@ -2545,7 +2545,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                         setNewOrderAlert(null);
                         setActiveTab('pdv');
                     }}
-                    className="fixed top-6 left-1/2 -translate-x-1/2 z-[200] w-[90%] max-w-sm bg-primary p-5 rounded-[2rem] shadow-[0_20px_60px_rgba(255,173,0,0.4)] flex items-center gap-4 cursor-pointer animate-pulse-alert"
+                    className="fixed top-6 inset-x-4 mx-auto z-[200] max-w-sm bg-primary p-5 rounded-[2rem] shadow-[0_20px_60px_rgba(255,173,0,0.4)] flex items-center gap-4 cursor-pointer animate-pulse-alert"
                 >
                     <div className="w-12 h-12 bg-dark-bg rounded-2xl flex items-center justify-center text-primary shadow-inner">
                         <span className="material-icons-round text-2xl">restaurant</span>
@@ -2569,7 +2569,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                             document.getElementById(`order-card-${overdueUnpaidOrders[0].id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                         }, 100);
                     }}
-                    className="fixed top-16 md:top-6 left-1/2 -translate-x-1/2 z-[190] w-[92%] max-w-md bg-rose-600 border border-rose-400 p-4 rounded-2xl shadow-[0_15px_45px_rgba(225,29,72,0.5)] flex items-center gap-3 cursor-pointer animate-pulse-alert"
+                    className="fixed top-[72px] md:top-6 inset-x-4 mx-auto z-[190] max-w-md bg-rose-600 border border-rose-400 p-4 rounded-2xl shadow-[0_15px_45px_rgba(225,29,72,0.5)] flex items-center gap-3 cursor-pointer animate-pulse-alert"
                 >
                     <div className="w-11 h-11 shrink-0 bg-white/15 rounded-xl flex items-center justify-center text-white">
                         <span className="material-icons-round text-2xl">payments</span>
@@ -3157,7 +3157,7 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
                         setHasInteracted(true);
                         playNotificationSound(false);
                     }}
-                    className="fixed bottom-6 right-6 z-[250] bg-primary text-dark-bg px-6 py-4 rounded-2xl font-black uppercase tracking-widest shadow-2xl animate-bounce flex items-center gap-3 cursor-pointer border-4 border-white/20"
+                    className="fixed bottom-20 md:bottom-6 inset-x-4 md:inset-x-auto md:right-6 mx-auto md:mx-0 max-w-xs z-[250] bg-primary text-dark-bg px-5 py-3.5 rounded-2xl text-xs font-black uppercase tracking-wider shadow-2xl animate-bounce flex items-center justify-center gap-2.5 cursor-pointer border-2 border-white/20"
                 >
                     <span className="material-icons-round">volume_up</span>
                     ATIVAR ALERTAS SONOROS
