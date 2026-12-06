@@ -25,15 +25,12 @@ import Checkout, { CheckoutData } from './pages/Checkout';
 import Onboarding from './pages/Onboarding';
 import Navbar from './components/Navbar';
 
-const Coupons = React.lazy(() => import('./pages/Coupons'));
 const Profile = React.lazy(() => import('./pages/Profile'));
 const OrderHistory = React.lazy(() => import('./pages/OrderHistory'));
 const Addresses = React.lazy(() => import('./pages/Addresses'));
 const Scheduling = React.lazy(() => import('./pages/Scheduling'));
-const Notifications = React.lazy(() => import('./pages/Notifications'));
 const PaymentMethods = React.lazy(() => import('./pages/PaymentMethods'));
 const Settings = React.lazy(() => import('./pages/Settings'));
-const Login = React.lazy(() => import('./pages/Login'));
 const Legal = React.lazy(() => import('./pages/Legal'));
 const StoreInfo = React.lazy(() => import('./pages/StoreInfo'));
 
@@ -237,7 +234,6 @@ const App: React.FC = () => {
   useEffect(() => {
     if (userPhone.length === 14) {
       recoverUserData(userPhone);
-      fetchUserOrders(userPhone);
     }
   }, [userPhone]);
 
@@ -245,10 +241,10 @@ const App: React.FC = () => {
     if (userName && userPhone.length === 14) {
       const timer = setTimeout(async () => {
         try {
-          await supabase.from('customers').upsert({
-            phone: userPhone,
-            name: userName
-          }, { onConflict: 'phone' });
+          await supabase.rpc('upsert_customer_profile', {
+            p_phone: userPhone,
+            p_name: userName
+          });
         } catch (e) {
           console.warn("Silent background persist failed:", e);
         }
@@ -462,7 +458,6 @@ const App: React.FC = () => {
     switch (currentView) {
       case 'product_detail':
       case 'cart':
-      case 'coupons':
       case 'profile':
       case 'editor':
         setCurrentView('home');
@@ -486,55 +481,42 @@ const App: React.FC = () => {
       case 'order_history':
         setCurrentView('profile');
         break;
-      case 'login':
-        setCurrentView('onboarding');
-        break;
     }
   };
 
   const recoverUserData = async (phone: string) => {
     try {
-      // 1. Try to recover from customers table first (Profile)
-      const { data: customerData } = await supabase
-        .from('customers')
-        .select('*')
-        .eq('phone', phone)
-        .single();
+      const { data, error } = await supabase.rpc('get_orders_by_phone', {
+        p_phone: phone
+      });
 
-      if (customerData) {
-        if (customerData.name && !userName) {
-          setUserName(customerData.name);
-          localStorage.setItem('oe_user_name', customerData.name);
-        }
+      if (error || !data) return;
+
+      const payload = data as { customer_name?: string | null; orders?: any[] };
+      const ordersList = Array.isArray(payload.orders) ? payload.orders : [];
+      setUserOrders(ordersList);
+
+      if (payload.customer_name && !userName) {
+        setUserName(payload.customer_name);
+        localStorage.setItem('oe_user_name', payload.customer_name);
       }
 
-      // 2. Recover last order details (Address and Payment)
-      const { data, error } = await supabase
-        .from('orders')
-        .select('*')
-        .eq('client_phone', phone)
-        .order('created_at', { ascending: false })
-        .limit(1);
+      if (ordersList.length > 0) {
+        const lastOrder = ordersList[0];
 
-      if (data && data.length > 0) {
-        const lastOrder = data[0];
-
-        // Recover name if still missing
-        if (lastOrder.client_name && !userName) {
+        if (lastOrder.client_name && !userName && !payload.customer_name) {
           setUserName(lastOrder.client_name);
           localStorage.setItem('oe_user_name', lastOrder.client_name);
         }
 
-        // Recover payment method
         if (lastOrder.payment_method) {
           const method = lastOrder.payment_method.toLowerCase();
-          if (method !== 'ppt') { // Prevenir recuperação de método obsoleto
+          if (method !== 'ppt') {
             setPreferredPayment(method);
             localStorage.setItem('oe_preferred_payment', method);
           }
         }
 
-        // Recover address
         if (lastOrder.neighborhood) {
           const addrParts = (lastOrder.delivery_address || '').split(',');
           const street = addrParts[0]?.trim() || '';
@@ -608,14 +590,15 @@ const App: React.FC = () => {
 
   const fetchUserOrders = async (phone: string) => {
     try {
-      const { data, error } = await supabase
-        .from('orders')
-        .select('*, order_items(*)')
-        .eq('client_phone', phone)
-        .order('created_at', { ascending: false });
+      const { data, error } = await supabase.rpc('get_orders_by_phone', {
+        p_phone: phone
+      });
 
       if (error) throw error;
-      if (data) setUserOrders(data);
+      const payload = data as { orders?: any[] } | null;
+      if (payload && Array.isArray(payload.orders)) {
+        setUserOrders(payload.orders);
+      }
     } catch (err) {
       console.error("Erro ao buscar pedidos do usuário:", err);
     }
@@ -786,32 +769,25 @@ const App: React.FC = () => {
 
   const handleConfirmOrder = async (orderData: CheckoutData) => {
     setLoading(true);
-    const subtotalCents = cart.reduce((acc, item) => acc + (item.price * item.quantity * 100), 0);
-
-    // Pegar taxa do bairro selecionado
-    const neighborhoodFee = deliveryFees.find(f =>
-      f.neighborhood.toLowerCase() === (orderData.neighborhood || '').toLowerCase()
-    );
-
-    const deliveryFeeCents = scheduledTime ? 0 : (neighborhoodFee ? neighborhoodFee.fee_cents : (subtotalCents > 5000 ? 0 : 700));
-    const totalCents = subtotalCents + deliveryFeeCents;
 
     try {
-      const { data: dbOrder, error: orderError } = await supabase
-        .from('orders')
-        .insert({
-          client_name: orderData.name || userName || 'Cliente OE BURGUERS',
-          client_phone: orderData.phone,
-          total_cents: totalCents,
-          status: 'pendente',
-          payment_method: orderData.paymentMethod,
-          delivery_address: `${orderData.street}, ${orderData.number}${orderData.complement ? ' - ' + orderData.complement : ''}`,
-          neighborhood: orderData.neighborhood,
-          observation: orderData.observation,
-          is_pickup: !!scheduledTime
-        })
-        .select()
-        .single();
+      const deliveryAddress = `${orderData.street}, ${orderData.number}${orderData.complement ? ' - ' + orderData.complement : ''}`;
+      const rpcItems = cart.map(item => ({
+        product_id: item.id,
+        quantity: item.quantity,
+        options: item.options && item.options.length > 0 ? item.options : []
+      }));
+
+      const { data: dbOrder, error: orderError } = await supabase.rpc('create_order', {
+        p_client_name: orderData.name || userName || 'Cliente OE BURGUERS',
+        p_client_phone: orderData.phone,
+        p_payment_method: orderData.paymentMethod,
+        p_delivery_address: deliveryAddress,
+        p_neighborhood: orderData.neighborhood,
+        p_observation: orderData.observation || '',
+        p_is_pickup: !!scheduledTime,
+        p_items: rpcItems
+      });
 
       if (orderError) {
         console.error("Erro Supabase ao criar pedido:", orderError);
@@ -822,31 +798,16 @@ const App: React.FC = () => {
         throw new Error("O pedido foi criado, mas não conseguimos recuperar os detalhes. Por favor, fale conosco no WhatsApp.");
       }
 
-      const orderDataTyped = dbOrder as any;
-
-      const orderItems = cart.map(item => ({
-        order_id: orderDataTyped.id,
-        product_name: item.name,
-        quantity: item.quantity,
-        price_cents: Math.round(item.price * 100),
-        options: item.options && item.options.length > 0 ? item.options : null
-      }));
-
-      const { error: itemsError } = await supabase
-        .from('order_items')
-        .insert(orderItems);
-
-      if (itemsError) throw itemsError;
-
-      // Tenta salvar o cliente silenciosamente (pode falhar por RLS, mas não deve travar o pedido)
-      try {
-        await supabase.from('customers').upsert({
-          phone: orderData.phone,
-          name: orderData.name || userName
-        }, { onConflict: 'phone' });
-      } catch (e) {
-        console.warn("Erro ao salvar perfil do cliente (não crítico):", e);
-      }
+      const orderDataTyped = dbOrder as {
+        id: string;
+        short_id?: string;
+        subtotal_cents: number;
+        delivery_fee_cents: number;
+        total_cents: number;
+      };
+      const subtotalCents = orderDataTyped.subtotal_cents;
+      const deliveryFeeCents = orderDataTyped.delivery_fee_cents;
+      const totalCents = orderDataTyped.total_cents;
 
       // Save as preferences for next time
       localStorage.setItem('oe_preferred_payment', orderData.paymentMethod);
@@ -960,12 +921,10 @@ ${orderData.paymentMethod.toUpperCase() === 'PIX' ? '\n*Chave PIX (CNPJ):*\n4933
           } else {
             setCurrentView('home');
           }
-        }} onLogin={() => setCurrentView('login')} onViewLegal={(slug) => {
+        }} onViewLegal={(slug) => {
           setLegalDoc(slug);
           setCurrentView('legal');
         }} />;
-      case 'login':
-        return <Login onBack={() => handleNavigate('onboarding')} onLogin={() => handleNavigate('home')} onResetPassword={() => { }} />;
       case 'home':
         return (
           <Home
@@ -1057,8 +1016,6 @@ ${orderData.paymentMethod.toUpperCase() === 'PIX' ? '\n*Chave PIX (CNPJ):*\n4933
           />
         );
 
-      case 'coupons':
-        return <Coupons onBack={() => setCurrentView('home')} />;
       case 'profile':
         return (
           <Profile
@@ -1116,8 +1073,6 @@ ${orderData.paymentMethod.toUpperCase() === 'PIX' ? '\n*Chave PIX (CNPJ):*\n4933
             showConfirm={showConfirm}
           />
         );
-      case 'notifications':
-        return <Notifications onBack={() => setCurrentView('home')} />;
       case 'payment_methods':
         return (
           <PaymentMethods
@@ -1157,7 +1112,7 @@ ${orderData.paymentMethod.toUpperCase() === 'PIX' ? '\n*Chave PIX (CNPJ):*\n4933
     }
   };
 
-  const showNavbar = !['onboarding', 'login', 'product_detail', 'cart', 'checkout', 'settings', 'order_history', 'addresses', 'scheduling', 'payment_methods', 'store_info', 'legal'].includes(currentView);
+  const showNavbar = !['onboarding', 'product_detail', 'cart', 'checkout', 'settings', 'order_history', 'addresses', 'scheduling', 'payment_methods', 'store_info', 'legal'].includes(currentView);
 
   return (
     <div className={`flex flex-col min-h-screen max-w-md md:max-w-4xl mx-auto relative shadow-2xl bg-dark-bg transition-all duration-500`}>

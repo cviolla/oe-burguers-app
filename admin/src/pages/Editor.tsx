@@ -73,7 +73,9 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
     const [newClient, setNewClient] = useState({ name: '', phone: '' });
     const [menuSubTab, setMenuSubTab] = useState<'products' | 'addons'>('products');
     const [editingAddon, setEditingAddon] = useState<any | null>(null);
-    const [timeRange, setTimeRange] = useState<'7' | '30' | '60' | 'all'>('all');
+    const [timeRange, setTimeRange] = useState<'7' | '30' | '60' | 'all'>('30');
+    const timeRangeRef = useRef<'7' | '30' | '60' | 'all'>('30');
+    const isFirstTimeRangeRun = useRef(true);
     const [pushEnabled, setPushEnabled] = useState(true);
 
     // Seleção em lote
@@ -477,13 +479,31 @@ const Editor: React.FC<EditorProps> = ({ onBack, products, onRefresh, deliveryFe
         if (data) setCategories(data);
     };
 
-    const fetchOrders = async () => {
-        const { data, error } = await supabase
+    const fetchOrders = async (rangeOverride?: '7' | '30' | '60' | 'all') => {
+        const activeRange = rangeOverride ?? timeRangeRef.current;
+        let query = supabase
             .from('orders')
             .select('*, order_items(*)')
             .order('created_at', { ascending: false });
+
+        if (activeRange !== 'all') {
+            const days = parseInt(activeRange, 10);
+            const cutoffISO = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+            query = query.or(`created_at.gte.${cutoffISO},status.in.(pendente,preparando,pronto)`);
+        }
+
+        const { data, error } = await query;
         if (!error && data) setOrders(data);
     };
+
+    useEffect(() => {
+        timeRangeRef.current = timeRange;
+        if (isFirstTimeRangeRun.current) {
+            isFirstTimeRangeRun.current = false;
+            return;
+        }
+        fetchOrders(timeRange);
+    }, [timeRange]);
 
     // Limpeza automática de pedidos com mais de 60 dias
     const runOrdersPurge = async () => {

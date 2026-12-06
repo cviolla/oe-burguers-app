@@ -3,11 +3,10 @@ import React from 'react';
 
 interface OnboardingProps {
   onStart: () => void;
-  onLogin: () => void;
   onViewLegal: (slug: 'privacy-policy' | 'terms-of-use') => void;
 }
 
-const Onboarding: React.FC<OnboardingProps> = ({ onStart, onLogin, onViewLegal }) => {
+const Onboarding: React.FC<OnboardingProps> = ({ onStart, onViewLegal }) => {
   return (
     <div className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden">
       {/* Background Image with optimized quality */}
